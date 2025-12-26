@@ -77,15 +77,16 @@ export default function DashboardPage() {
 
 
   const progressData = useMemo(() => {
-    if (!targets) return { total: 0, completed: 0, pending: 0, successRate: 0 };
+    if (!targets) return { total: 0, completed: 0, pending: 0, notDone: 0, successRate: 0 };
 
     const total = targets.length;
     const completed = targets.filter(t => t.status === 'done').length;
     const pending = targets.filter(t => t.status === 'pending').length;
-    const relevantTargets = targets.filter(t => t.status === 'done' || t.status === 'not-done').length;
+    const notDone = targets.filter(t => t.status === 'not-done').length;
+    const relevantTargets = completed + notDone;
     const successRate = relevantTargets > 0 ? Math.round((completed / relevantTargets) * 100) : 0;
     
-    return { total, completed, pending, successRate };
+    return { total, completed, pending, notDone, successRate };
   }, [targets]);
 
   const chartData = useMemo(() => {
@@ -94,9 +95,11 @@ export default function DashboardPage() {
       const formattedDate = format(date, 'yyyy-MM-dd');
       const dayTargets = (targets || []).filter(t => format(t.date.toDate(), 'yyyy-MM-dd') === formattedDate);
       const completed = dayTargets.filter(t => t.status === 'done').length;
+      const notDone = dayTargets.filter(t => t.status === 'not-done').length;
       return {
         date: format(date, 'MMM d'),
         completed,
+        notDone,
       };
     });
     return data;
@@ -178,6 +181,7 @@ export default function DashboardPage() {
              total={progressData.total}
              completed={progressData.completed}
              pending={progressData.pending}
+             notDone={progressData.notDone}
              successRate={progressData.successRate}
              loading={targetsLoading}
           />

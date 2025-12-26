@@ -1,12 +1,12 @@
 
 "use client"
 
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts"
+import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton";
 
 type ProgressChartProps = {
-  data: { date: string; completed: number }[];
+  data: { date: string; completed: number; notDone: number; }[];
   loading: boolean;
 };
 
@@ -28,7 +28,7 @@ export function ProgressChart({ data, loading }: ProgressChartProps) {
     <Card>
         <CardHeader>
             <CardTitle>Progress Over Last 7 Days</CardTitle>
-            <CardDescription>Number of targets marked as 'done' each day.</CardDescription>
+            <CardDescription>Targets marked as 'done' vs 'not-done' each day.</CardDescription>
         </CardHeader>
       <CardContent>
         <div className="h-64">
@@ -47,7 +47,9 @@ export function ProgressChart({ data, loading }: ProgressChartProps) {
                     color: "hsl(var(--foreground))"
                 }}
               />
-              <Line type="monotone" dataKey="completed" name="Completed Tasks" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4, fill: 'hsl(var(--primary))' }} activeDot={{ r: 6 }}/>
+              <Legend wrapperStyle={{fontSize: "0.8rem"}}/>
+              <Line type="monotone" dataKey="completed" name="Completed" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={{ r: 4, fill: 'hsl(var(--chart-2))' }} activeDot={{ r: 6 }}/>
+              <Line type="monotone" dataKey="notDone" name="Not Done" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 4, fill: 'hsl(var(--chart-1))' }} activeDot={{ r: 6 }}/>
             </LineChart>
           </ResponsiveContainer>
         </div>
