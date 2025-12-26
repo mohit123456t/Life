@@ -4,18 +4,32 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { BookOpen, CalendarIcon, Loader2, PlusCircle } from "lucide-react";
+import { BookOpen, CalendarIcon, Loader2, PlusCircle, Trash2, Edit } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '../ui/scroll-area';
+import { Separator } from '../ui/separator';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type Learning = {
+  id: string;
   dailyActivities?: string;
   plannedActivities?: string;
   newLearnings?: string;
@@ -23,16 +37,11 @@ type Learning = {
 }
 
 type LearningsLogProps = {
-  selectedDate: Date | undefined;
-  setSelectedDate: Dispatch<SetStateAction<Date | undefined>>;
-  learningLog: Learning | null;
+  allLearnings: Learning[] | null;
 };
 
-export function LearningsLog({ 
-  selectedDate,
-  setSelectedDate,
-  learningLog
-}: LearningsLogProps) {
+export function LearningsLog({ allLearnings }: LearningsLogProps) {
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [dailyActivities, setDailyActivities] = useState('');
   const [plannedActivities, setPlannedActivities] = useState('');
   const [newLearnings, setNewLearnings] = useState('');
@@ -41,6 +50,12 @@ export function LearningsLog({
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
+
+  const learningLog = React.useMemo(() => {
+      if (!selectedDate || !allLearnings) return null;
+      const dateString = format(selectedDate, 'yyyy-MM-dd');
+      return allLearnings.find(log => log.id === dateString) || null;
+  }, [selectedDate, allLearnings]);
 
   useEffect(() => {
     if (learningLog) {
@@ -53,6 +68,14 @@ export function LearningsLog({
       setNewLearnings('');
     }
   }, [learningLog]);
+
+  const handleDateSelect = (date: Date | undefined) => {
+    setSelectedDate(date);
+  };
+  
+  const handleEditLog = (log: Learning) => {
+    setSelectedDate(log.date.toDate());
+  };
 
   const handleAddNewLog = () => {
     setSelectedDate(new Date());
@@ -89,6 +112,27 @@ export function LearningsLog({
     }
   };
 
+    const handleDeleteLog = async (logId: string) => {
+    if (!user) return;
+    const docRef = doc(firestore, 'users', user.uid, 'learnings', logId);
+    try {
+      await deleteDoc(docRef);
+      toast({
+        title: "Log Deleted",
+        description: "The selected learning log has been deleted.",
+      });
+      if (selectedDate && format(selectedDate, 'yyyy-MM-dd') === logId) {
+        handleAddNewLog();
+      }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error deleting log",
+        description: error.message,
+      });
+    }
+  };
+
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 h-full animate-fade-in">
       <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -119,7 +163,7 @@ export function LearningsLog({
                     <Calendar
                         mode="single"
                         selected={selectedDate}
-                        onSelect={setSelectedDate}
+                        onSelect={handleDateSelect}
                         initialFocus
                     />
                     </PopoverContent>
@@ -127,7 +171,7 @@ export function LearningsLog({
             </div>
              <Button variant="outline" onClick={handleAddNewLog} className="w-full md:w-auto md:self-end">
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Log
+                New Log
             </Button>
         </div>
       </CardHeader>
@@ -184,13 +228,64 @@ export function LearningsLog({
             </div>
           )}
         </div>
-      </CardContent>
-      <CardFooter>
-        <Button onClick={handleSave} disabled={isLoading || !selectedDate}>
+         <Button onClick={handleSave} disabled={isLoading || !selectedDate} className="mt-4">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Log
         </Button>
-      </CardFooter>
+      </CardContent>
+      <Separator className="my-4" />
+        <CardContent className="grid gap-4">
+          <h3 className="font-headline text-lg">Your Past Logs</h3>
+          <ScrollArea className="h-72">
+            <div className="space-y-4 pr-4">
+              {(allLearnings || []).length > 0 ? (
+                (allLearnings || []).map((log) => (
+                  <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
+                    <div>
+                      <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
+                      <p className="text-sm text-muted-foreground truncate max-w-xs">
+                        {log.dailyActivities || 'No activities logged.'}
+                      </p>
+                       <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
+                        <span className="font-medium">Learned:</span> {log.newLearnings || 'No learnings logged.'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => handleEditLog(log)}>
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit Log</span>
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete Log</span>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete your learning log for this day.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteLog(log.id)}>
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center">You haven't saved any logs yet.</p>
+              )}
+            </div>
+          </ScrollArea>
+        </CardContent>
     </Card>
   );
 }

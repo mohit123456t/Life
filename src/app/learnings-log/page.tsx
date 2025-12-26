@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, 'react';
 import { LearningsLog } from '@/components/dashboard/learnings-log';
 import {
   SidebarProvider,
@@ -28,11 +28,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { useFirestore, useUser } from '@/firebase';
-import { doc, onSnapshot, Timestamp } from 'firebase/firestore';
-import { format } from 'date-fns';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 
 export type Learning = {
+  id: string;
   dailyActivities: string;
   plannedActivities: string;
   newLearnings: string;
@@ -40,33 +40,16 @@ export type Learning = {
 }
 
 export default function LearningsLogPage() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
-  const [learningLog, setLearningLog] = useState<Learning | null>(null);
-
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
+  
+  const learningsQuery = React.useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'learnings'), orderBy('date', 'desc'));
+  }, [user, firestore]);
 
-  useEffect(() => {
-    if (user && firestore && selectedDate) {
-      const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const docRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
-      
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setLearningLog(docSnap.data() as Learning);
-        } else {
-          setLearningLog(null);
-        }
-      }, (error) => {
-        console.error("Error fetching learning log:", error);
-        setLearningLog(null);
-      });
-
-      return () => unsubscribe();
-    }
-  }, [user, firestore, selectedDate]);
-
+  const { data: allLearnings } = useCollection<Omit<Learning, 'id'>>(learningsQuery);
 
   return (
     <SidebarProvider>
@@ -141,9 +124,7 @@ export default function LearningsLogPage() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <LearningsLog 
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
-              learningLog={learningLog}
+              allLearnings={allLearnings as Learning[]}
             />
         </main>
       </SidebarInset>
