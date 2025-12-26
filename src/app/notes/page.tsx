@@ -12,7 +12,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarTrigger,
   SidebarInset,
   SidebarRail,
 } from '@/components/ui/sidebar';
@@ -100,12 +99,6 @@ export default function NotesPage() {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b">
-          <div className="flex items-center gap-4">
-            <SidebarTrigger />
-            <h2 className="text-2xl font-bold font-headline">Notes</h2>
-          </div>
-        </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <NotesSection />
         </main>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { DailyTarget } from '@/components/dashboard/daily-target';
 import {
   SidebarProvider,
@@ -12,7 +12,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarTrigger,
   SidebarInset,
   SidebarRail,
 } from '@/components/ui/sidebar';
@@ -30,7 +29,6 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
-import { useMemo } from 'react';
 
 export type Target = {
   id: string;
@@ -118,12 +116,6 @@ export default function DailyTargetPage() {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b">
-          <div className="flex items-center gap-4">
-            <SidebarTrigger />
-            <h2 className="text-2xl font-bold font-headline">Daily Target</h2>
-          </div>
-        </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 
               allTargets={allTargets}
