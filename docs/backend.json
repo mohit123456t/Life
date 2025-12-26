@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "user": {
@@ -24,9 +25,34 @@
         "email"
       ]
     },
+    "goal": {
+      "title": "Goal",
+      "description": "A long-term goal set by the user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the goal."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the goal."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in-progress", "achieved"],
+          "description": "The current status of the goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "status", "createdAt"]
+    },
     "dailyTarget": {
       "title": "Daily Target",
-      "description": "A daily target set by the user.",
+      "description": "A daily target set by the user, linked to a goal.",
       "type": "object",
       "properties": {
         "target": {
@@ -37,11 +63,22 @@
           "type": "string",
           "format": "date-time",
           "description": "The date for which the target is set."
+        },
+        "goalId": {
+          "type": "string",
+          "description": "The ID of the goal this target is associated with."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done", "not-done"],
+          "description": "The completion status of the daily target."
         }
       },
       "required": [
         "target",
-        "date"
+        "date",
+        "goalId",
+        "status"
       ]
     },
     "learning": {
@@ -109,11 +146,17 @@
       },
       "description": "Stores user profile information."
     },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": {
+        "$ref": "#/backend/entities/goal"
+      },
+      "description": "Stores long-term goals for each user."
+    },
     "/users/{userId}/dailyTargets/{targetId}": {
       "schema": {
         "$ref": "#/backend/entities/dailyTarget"
       },
-      "description": "Stores daily targets for each user."
+      "description": "Stores daily targets for each user, linked to a goal."
     },
     "/users/{userId}/learnings/{learningId}": {
       "schema": {

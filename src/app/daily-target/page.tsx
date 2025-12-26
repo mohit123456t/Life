@@ -23,6 +23,7 @@ import {
   Goal,
   LayoutDashboard,
   Home,
+  CheckCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -35,6 +36,8 @@ export type Target = {
   id: string;
   target: string;
   date: Timestamp;
+  goalId: string;
+  status: 'pending' | 'done' | 'not-done';
 };
 
 export default function DailyTargetPage() {
@@ -77,11 +80,27 @@ export default function DailyTargetPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
+                <Link href="/goals">
+                  <Goal />
+                  <span>Goals</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
                   <Target />
                   <span>Daily Target</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/done'}>
+                <Link href="/done">
+                  <CheckCircle />
+                  <span>Done</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -101,14 +120,6 @@ export default function DailyTargetPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
-                <Link href="/goals">
-                  <Goal />
-                  <span>Goals</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -121,7 +132,7 @@ export default function DailyTargetPage() {
           <div className="md:hidden">
             <SidebarTrigger />
           </div>
-          <h1 className="text-lg font-semibold md:hidden">Daily Target</h1>
+          <h1 className="text-lg font-semibold">Daily Target</h1>
           <div className="hidden md:block">
               <SidebarTrigger />
           </div>

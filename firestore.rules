@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -11,6 +12,11 @@ service cloud.firestore {
     // USERS
     match /users/{userId} {
       allow read, write: if isOwner(userId);
+    }
+    
+    // GOALS
+    match /users/{userId}/goals/{goalId} {
+      allow read, write, delete: if isOwner(userId);
     }
     
     // DAILY TARGETS

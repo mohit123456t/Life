@@ -23,6 +23,7 @@ import {
   Goal,
   LayoutDashboard,
   Home,
+  CheckCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -86,11 +87,27 @@ export default function LearningsLogPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
+                <Link href="/goals">
+                  <Goal />
+                  <span>Goals</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
                   <Target />
                   <span>Daily Target</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/done'}>
+                <Link href="/done">
+                  <CheckCircle />
+                  <span>Done</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -110,14 +127,6 @@ export default function LearningsLogPage() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
-                <Link href="/goals">
-                  <Goal />
-                  <span>Goals</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -127,8 +136,13 @@ export default function LearningsLogPage() {
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center gap-4 bg-background p-2 border-b">
-          <SidebarTrigger />
-          <h1 className="text-lg font-semibold md:hidden">Learnings Log</h1>
+          <div className="md:hidden">
+            <SidebarTrigger />
+          </div>
+          <h1 className="text-lg font-semibold">Learnings Log</h1>
+          <div className="hidden md:block">
+              <SidebarTrigger />
+          </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <LearningsLog learningsLog={learningsLog} setLearningsLog={setLearningsLog} />

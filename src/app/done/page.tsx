@@ -1,0 +1,135 @@
+
+"use client";
+
+import React from 'react';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarInset,
+  SidebarRail,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import {
+  BookOpen,
+  ClipboardList,
+  Target,
+  LayoutDashboard,
+  Goal,
+  Home,
+  CheckCircle,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { UserNav } from '@/components/dashboard/user-nav';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+export default function DonePage() {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarRail />
+        <SidebarHeader>
+          <div className="flex items-center gap-2 p-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <h1 className="text-xl font-bold font-headline">Progress Tracker</h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/'}>
+                <Link href="/">
+                  <Home />
+                  <span>Home</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                <Link href="/dashboard">
+                  <LayoutDashboard />
+                  <span>Dashboard</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
+                <Link href="/goals">
+                  <Goal />
+                  <span>Goals</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
+                <Link href="/daily-target">
+                  <Target />
+                  <span>Daily Target</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/done'}>
+                <Link href="/done">
+                  <CheckCircle />
+                  <span>Done</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/learnings-log'}>
+                <Link href="/learnings-log">
+                  <BookOpen />
+                  <span>Learnings Log</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/notes'}>
+                <Link href="/notes">
+                  <ClipboardList />
+                  <span>Notes</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <ThemeToggle />
+          <UserNav />
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex items-center gap-4 bg-background p-2 border-b">
+          <div className="md:hidden">
+            <SidebarTrigger />
+          </div>
+          <h1 className="text-lg font-semibold">Done</h1>
+          <div className="hidden md:block">
+              <SidebarTrigger />
+          </div>
+        </header>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Coming Soon!</CardTitle>
+                    <CardDescription>This is where you'll mark your targets and goals as done.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>Stay tuned for updates.</p>
+                </CardContent>
+            </Card>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
