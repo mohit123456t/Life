@@ -105,7 +105,9 @@ export default function NotesPage() {
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Notes</h2>
           </div>
-          <Button variant="outline">Sign Up</Button>
+          <Button variant="outline" asChild>
+            <Link href="/signup">Sign Up</Link>
+          </Button>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <NotesSection notes={notes} setNotes={setNotes} />

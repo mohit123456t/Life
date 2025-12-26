@@ -18,8 +18,11 @@ export default function LandingPage() {
         </div>
         <div className="flex items-center gap-4">
             <ThemeToggle />
+            <Button variant="ghost" asChild>
+                <Link href="/login">Login</Link>
+            </Button>
             <Button asChild>
-                <Link href="/dashboard">Get Started</Link>
+                <Link href="/signup">Get Started</Link>
             </Button>
         </div>
       </header>
@@ -38,7 +41,7 @@ export default function LandingPage() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
-                    <Link href="/dashboard">
+                    <Link href="/signup">
                       Start Tracking Now
                     </Link>
                   </Button>
@@ -109,7 +112,7 @@ export default function LandingPage() {
             </div>
             <div className="mx-auto w-full max-w-sm space-y-2">
                 <Button asChild size="lg" className="w-full">
-                    <Link href="/dashboard">
+                    <Link href="/signup">
                         Sign Up for Free
                     </Link>
                 </Button>
