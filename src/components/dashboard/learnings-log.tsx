@@ -10,6 +10,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type LearningsLogProps = {
   dailyActivities: string;
@@ -55,27 +56,37 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
           <CardDescription>Log your daily activities and new insights. This will be used by the AI for analysis.</CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="grid gap-6">
-        <div className="grid gap-2">
-          <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
-          <Textarea
-            id="daily-activities-textarea"
-            placeholder="e.g., Attended a meeting, worked on a project, read a book..."
-            className="min-h-[150px]"
-            value={dailyActivities}
-            onChange={(e) => setDailyActivities(e.target.value)}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="new-learnings-textarea">What are 5 new things you learned today?</Label>
-          <Textarea
-            id="new-learnings-textarea"
-            placeholder="e.g., 1. Server Components can fetch data on the server..."
-            className="min-h-[150px]"
-            value={newLearnings}
-            onChange={(e) => setNewLearnings(e.target.value)}
-          />
-        </div>
+      <CardContent>
+        <Tabs defaultValue="activities" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="activities">Daily Activities</TabsTrigger>
+            <TabsTrigger value="learnings">New Learnings</TabsTrigger>
+          </TabsList>
+          <TabsContent value="activities" className="mt-4">
+            <div className="grid gap-2">
+              <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
+              <Textarea
+                id="daily-activities-textarea"
+                placeholder="e.g., Attended a meeting, worked on a project, read a book..."
+                className="min-h-[200px]"
+                value={dailyActivities}
+                onChange={(e) => setDailyActivities(e.target.value)}
+              />
+            </div>
+          </TabsContent>
+          <TabsContent value="learnings" className="mt-4">
+            <div className="grid gap-2">
+              <Label htmlFor="new-learnings-textarea">What are 5 new things you learned today?</Label>
+              <Textarea
+                id="new-learnings-textarea"
+                placeholder="e.g., 1. Server Components can fetch data on the server..."
+                className="min-h-[200px]"
+                value={newLearnings}
+                onChange={(e) => setNewLearnings(e.target.value)}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       </CardContent>
       <CardFooter>
         <Button onClick={handleSave} disabled={isLoading}>
