@@ -1,51 +1,78 @@
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { BookOpen, Loader2 } from "lucide-react";
+import { BookOpen, CalendarIcon, Loader2 } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
 import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from '@/lib/utils';
+
+type Learning = {
+  dailyActivities?: string;
+  plannedActivities?: string;
+  newLearnings?: string;
+  date: Timestamp;
+}
 
 type LearningsLogProps = {
-  dailyActivities: string;
-  setDailyActivities: Dispatch<SetStateAction<string>>;
-  plannedActivities: string;
-  setPlannedActivities: Dispatch<SetStateAction<string>>;
-  newLearnings: string;
-  setNewLearnings: Dispatch<SetStateAction<string>>;
+  selectedDate: Date | undefined;
+  setSelectedDate: Dispatch<SetStateAction<Date | undefined>>;
+  learningLog: Learning | null;
 };
 
 export function LearningsLog({ 
-  dailyActivities, setDailyActivities, 
-  plannedActivities, setPlannedActivities,
-  newLearnings, setNewLearnings 
+  selectedDate,
+  setSelectedDate,
+  learningLog
 }: LearningsLogProps) {
+  const [dailyActivities, setDailyActivities] = useState('');
+  const [plannedActivities, setPlannedActivities] = useState('');
+  const [newLearnings, setNewLearnings] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [selectedView, setSelectedView] = useState<'activities' | 'learnings'>('activities');
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (learningLog) {
+      setDailyActivities(learningLog.dailyActivities || '');
+      setPlannedActivities(learningLog.plannedActivities || '');
+      setNewLearnings(learningLog.newLearnings || '');
+    } else {
+      setDailyActivities('');
+      setPlannedActivities('');
+      setNewLearnings('');
+    }
+  }, [learningLog]);
+
+
   const handleSave = async () => {
     if (!user) {
       toast({ variant: "destructive", title: "Not signed in" });
       return;
     }
+    if (!selectedDate) {
+      toast({ variant: "destructive", title: "No date selected" });
+      return;
+    }
     setIsLoading(true);
-    const dateString = format(new Date(), 'yyyy-MM-dd');
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
     try {
       await setDoc(docRef, { 
         dailyActivities,
         plannedActivities,
         newLearnings,
-        date: new Date() 
+        date: Timestamp.fromDate(selectedDate) 
       }, { merge: true });
       toast({ title: "Learnings log saved!" });
     } catch (error: any) {
@@ -57,11 +84,38 @@ export function LearningsLog({
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 h-full animate-fade-in">
-      <CardHeader className="flex flex-row items-center gap-4">
-        <BookOpen className="w-8 h-8 text-primary" />
-        <div>
-          <CardTitle className="font-headline">Learnings Log for Today</CardTitle>
-          <CardDescription>Log your daily activities and new insights. This will be used by the AI for analysis.</CardDescription>
+      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <BookOpen className="w-8 h-8 text-primary" />
+          <div>
+            <CardTitle className="font-headline">Learnings Log</CardTitle>
+            <CardDescription>Log your daily activities and new insights for any date.</CardDescription>
+          </div>
+        </div>
+         <div className="w-full md:w-auto">
+            <Label htmlFor="date">Log Date</Label>
+             <Popover>
+                <PopoverTrigger asChild>
+                <Button
+                    variant={"outline"}
+                    className={cn(
+                    "w-full md:w-[280px] justify-start text-left font-normal",
+                    !selectedDate && "text-muted-foreground"
+                    )}
+                >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    initialFocus
+                />
+                </PopoverContent>
+            </Popover>
         </div>
       </CardHeader>
       <CardContent>
@@ -86,6 +140,7 @@ export function LearningsLog({
                   className="min-h-[200px]"
                   value={dailyActivities}
                   onChange={(e) => setDailyActivities(e.target.value)}
+                  disabled={!selectedDate}
                 />
               </div>
               <div className="grid gap-2">
@@ -96,6 +151,7 @@ export function LearningsLog({
                   className="min-h-[200px]"
                   value={plannedActivities}
                   onChange={(e) => setPlannedActivities(e.target.value)}
+                  disabled={!selectedDate}
                 />
               </div>
             </div>
@@ -110,13 +166,14 @@ export function LearningsLog({
                 className="min-h-[200px]"
                 value={newLearnings}
                 onChange={(e) => setNewLearnings(e.target.value)}
+                disabled={!selectedDate}
               />
             </div>
           )}
         </div>
       </CardContent>
       <CardFooter>
-        <Button onClick={handleSave} disabled={isLoading}>
+        <Button onClick={handleSave} disabled={isLoading || !selectedDate}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Log
         </Button>

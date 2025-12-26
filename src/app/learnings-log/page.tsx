@@ -29,40 +29,43 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot, Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 
+export type Learning = {
+  dailyActivities: string;
+  plannedActivities: string;
+  newLearnings: string;
+  date: Timestamp;
+}
+
 export default function LearningsLogPage() {
-  const [dailyActivities, setDailyActivities] = useState('');
-  const [plannedActivities, setPlannedActivities] = useState('');
-  const [newLearnings, setNewLearnings] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [learningLog, setLearningLog] = useState<Learning | null>(null);
+
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
 
   useEffect(() => {
-    if (user && firestore) {
-      const dateString = format(new Date(), 'yyyy-MM-dd');
+    if (user && firestore && selectedDate) {
+      const dateString = format(selectedDate, 'yyyy-MM-dd');
       const docRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
       
       const unsubscribe = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
-          const data = docSnap.data();
-          setDailyActivities(data.dailyActivities || '');
-          setPlannedActivities(data.plannedActivities || '');
-          setNewLearnings(data.newLearnings || '');
+          setLearningLog(docSnap.data() as Learning);
         } else {
-          setDailyActivities('');
-          setPlannedActivities('');
-          setNewLearnings('');
+          setLearningLog(null);
         }
       }, (error) => {
-        console.error("Error fetching today's learning log:", error);
+        console.error("Error fetching learning log:", error);
+        setLearningLog(null);
       });
 
       return () => unsubscribe();
     }
-  }, [user, firestore]);
+  }, [user, firestore, selectedDate]);
 
 
   return (
@@ -138,12 +141,9 @@ export default function LearningsLogPage() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <LearningsLog 
-              dailyActivities={dailyActivities}
-              setDailyActivities={setDailyActivities}
-              plannedActivities={plannedActivities}
-              setPlannedActivities={setPlannedActivities}
-              newLearnings={newLearnings}
-              setNewLearnings={setNewLearnings}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+              learningLog={learningLog}
             />
         </main>
       </SidebarInset>
