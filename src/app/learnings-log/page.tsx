@@ -22,6 +22,7 @@ import {
   Target,
   Goal,
   LayoutDashboard,
+  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -47,6 +48,14 @@ export default function LearningsLogPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/'}>
                 <Link href="/">
+                  <Home />
+                  <span>Home</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                <Link href="/dashboard">
                   <LayoutDashboard />
                   <span>Dashboard</span>
                 </Link>
@@ -96,7 +105,7 @@ export default function LearningsLogPage() {
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Learnings Log</h2>
           </div>
-          <Button>Get Started</Button>
+          <Button variant="outline">Sign Up</Button>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <LearningsLog learningsLog={learningsLog} setLearningsLog={setLearningsLog} />
