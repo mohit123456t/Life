@@ -117,7 +117,7 @@ export function Goals() {
 
   return (
     <div className="space-y-6">
-      <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
+      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center gap-4">
             <GoalIcon className="w-8 h-8 text-primary" />
@@ -182,7 +182,7 @@ export function Goals() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {(goals || []).map((goal) => (
-          <Card key={goal.id} className="flex flex-col">
+          <Card key={goal.id} className="flex flex-col animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <CardHeader>
               <CardTitle>{(goal as Goal).title}</CardTitle>
               <CardDescription className="text-primary font-semibold">{(goal as Goal).status}</CardDescription>

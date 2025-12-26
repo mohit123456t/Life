@@ -25,7 +25,7 @@ export function ProgressChart({ data, loading }: ProgressChartProps) {
       )
   }
   return (
-    <Card className="animate-fade-in" style={{ animationDelay: "0.6s" }}>
+    <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.6s" }}>
         <CardHeader>
             <CardTitle>Progress Over Last 7 Days</CardTitle>
             <CardDescription>Targets marked as 'done' vs 'not-done' each day.</CardDescription>
