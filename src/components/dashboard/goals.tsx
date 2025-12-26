@@ -298,7 +298,7 @@ export function Goals() {
                                 <PopoverContent className="w-auto p-0">
                                 <Calendar
                                     mode="single"
-                                    selected={editingGoal.targetDate.toDate()}
+                                    selected={editingGoal.targetDate?.toDate()}
                                     onSelect={(date) => date && setEditingGoal({ ...editingGoal, targetDate: Timestamp.fromDate(date) })}
                                 />
                                 </PopoverContent>
@@ -342,5 +342,3 @@ export function Goals() {
     </div>
   );
 }
-
-    
