@@ -30,6 +30,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, onSnapshot, query, orderBy, Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 export type Target = {
   id: string;
@@ -38,8 +39,6 @@ export type Target = {
 };
 
 export default function DailyTargetPage() {
-  const [dailyTarget, setDailyTarget] = useState('');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [allTargets, setAllTargets] = useState<Target[]>([]);
   const pathname = usePathname();
   const firestore = useFirestore();
@@ -54,14 +53,12 @@ export default function DailyTargetPage() {
         const targetsData: Target[] = [];
         querySnapshot.forEach((doc) => {
           const data = doc.data();
-          let dateString = doc.id;
-          if (data.date instanceof Timestamp) {
-            dateString = data.date.toDate().toLocaleDateString();
-          }
+          // The 'date' field from firestore can be a Timestamp or a Date object from the recent save
+          const date = data.date instanceof Timestamp ? data.date.toDate() : data.date;
           targetsData.push({
             id: doc.id,
             target: data.target,
-            date: dateString,
+            date: format(date, 'PPP'),
           });
         });
         setAllTargets(targetsData);
@@ -148,10 +145,6 @@ export default function DailyTargetPage() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 
-              dailyTarget={dailyTarget} 
-              setDailyTarget={setDailyTarget}
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
               allTargets={allTargets}
             />
         </main>

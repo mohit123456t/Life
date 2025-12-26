@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
@@ -24,14 +24,12 @@ type Target = {
 };
 
 type DailyTargetProps = {
-  dailyTarget: string;
-  setDailyTarget: Dispatch<SetStateAction<string>>;
-  selectedDate: Date | undefined;
-  setSelectedDate: Dispatch<SetStateAction<Date | undefined>>;
   allTargets: Target[];
 };
 
-export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSelectedDate, allTargets }: DailyTargetProps) {
+export function DailyTarget({ allTargets }: DailyTargetProps) {
+  const [localDailyTarget, setLocalDailyTarget] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
@@ -39,15 +37,17 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const [isAddingNew, setIsAddingNew] = useState(false);
 
   useEffect(() => {
-    if (isAddingNew) return;
+    if (isAddingNew) {
+      return; 
+    }
     if (selectedDate) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = allTargets.find(t => t.id === dateString);
-      setDailyTarget(existingTarget?.target || '');
+      setLocalDailyTarget(existingTarget?.target || '');
     } else {
-      setDailyTarget('');
+      setLocalDailyTarget('');
     }
-  }, [selectedDate, allTargets, isAddingNew, setDailyTarget]);
+  }, [selectedDate, allTargets, isAddingNew]);
 
 
   const handleSaveTarget = async () => {
@@ -67,7 +67,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
         });
         return;
     }
-    if (!dailyTarget) {
+    if (!localDailyTarget) {
         toast({
             variant: "destructive",
             title: "No target set",
@@ -82,8 +82,8 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
     
     try {
       await setDoc(docRef, {
-        target: dailyTarget,
-        date: serverTimestamp(),
+        target: localDailyTarget,
+        date: selectedDate, // Storing the date object
       }, { merge: true });
 
       toast({
@@ -92,7 +92,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
       });
       
       setIsAddingNew(false);
-      setDailyTarget(''); 
+      setLocalDailyTarget(''); 
       setSelectedDate(undefined);
 
     } catch (error: any) {
@@ -109,7 +109,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const handleAddNew = () => {
     setIsAddingNew(true);
     setSelectedDate(new Date());
-    setDailyTarget('');
+    setLocalDailyTarget('');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -167,14 +167,14 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
             <Input
               id="daily-target-input"
               placeholder="e.g., Learn about Next.js Server Components"
-              value={dailyTarget}
-              onChange={(e) => setDailyTarget(e.target.value)}
+              value={localDailyTarget}
+              onChange={(e) => setLocalDailyTarget(e.target.value)}
               className="text-base"
               disabled={!selectedDate}
             />
           </div>
         </div>
-        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !dailyTarget} className="w-full md:w-auto">
+        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget} className="w-full md:w-auto">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {buttonText}
         </Button>
