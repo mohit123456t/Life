@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, deleteDoc, addDoc, collection } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format, isPast, isToday } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal, Eye } from "lucide-react";
@@ -51,7 +51,7 @@ type DailyTargetProps = {
 
 export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const [localDailyTarget, setLocalDailyTarget] = useState('');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedGoalId, setSelectedGoalId] = useState<string>('none');
   const firestore = useFirestore();
   const user = useUser();
@@ -60,16 +60,6 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const [editingTarget, setEditingTarget] = useState<Target | null>(null);
   const [viewingTarget, setViewingTarget] = useState<Target | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    if (selectedDate && editingTarget) {
-      const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const existingTarget = (allTargets || []).find(t => t.id === dateString);
-      setLocalDailyTarget(existingTarget?.target || '');
-      setSelectedGoalId(existingTarget?.goalId || 'none');
-    }
-  }, [selectedDate, allTargets, editingTarget]);
-
 
   const handleSaveTarget = async () => {
     if (!user) {
@@ -98,34 +88,30 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     }
 
     setIsLoading(true);
-    const dateString = format(selectedDate, 'yyyy-MM-dd');
-    const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
+    const targetsCollectionRef = collection(firestore, 'users', user.uid, 'dailyTargets');
     
-    const existingTarget = (allTargets || []).find(t => t.id === dateString);
-
-    setDoc(docRef, {
-      target: localDailyTarget,
-      date: Timestamp.fromDate(selectedDate),
-      goalId: selectedGoalId === 'none' ? '' : selectedGoalId,
-      status: existingTarget ? existingTarget.status : 'pending'
-    }, { merge: true }).then(() => {
-      toast({
-          title: "Target Saved",
-          description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
-      });
-      setLocalDailyTarget(''); 
-      setSelectedDate(undefined);
-      setSelectedGoalId('none');
-      setEditingTarget(null);
-    }).catch((error: any) => {
-       toast({
+    try {
+        await addDoc(targetsCollectionRef, {
+            target: localDailyTarget,
+            date: Timestamp.fromDate(selectedDate),
+            goalId: selectedGoalId === 'none' ? '' : selectedGoalId,
+            status: 'pending'
+        });
+        toast({
+            title: "Target Saved",
+            description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
+        });
+        setLocalDailyTarget(''); 
+        setSelectedGoalId('none');
+    } catch (error: any) {
+        toast({
             variant: "destructive",
             title: "Error saving target",
             description: error.message,
         });
-    }).finally(() => {
-       setIsLoading(false);
-    });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   const handleUpdateTarget = async () => {
@@ -181,21 +167,9 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
-    setEditingTarget(null); 
-    if (date) {
-        const dateString = format(date, 'yyyy-MM-dd');
-        const existingTarget = (allTargets || []).find(t => t.id === dateString);
-        if (existingTarget) {
-            setLocalDailyTarget(existingTarget.target);
-            setSelectedGoalId(existingTarget.goalId || 'none');
-        } else {
-            setLocalDailyTarget('');
-            setSelectedGoalId('none');
-        }
-    } else {
-        setLocalDailyTarget('');
-        setSelectedGoalId('none');
-    }
+    setEditingTarget(null);
+    setLocalDailyTarget('');
+    setSelectedGoalId('none');
   }
 
   const formatTargetDate = (date: Timestamp | Date) => {
@@ -209,10 +183,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     return goal?.title;
   };
 
-  const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
-  const buttonText = editingTarget ? 'Update Target' : 'Save Target';
   const isSelectedDateInPast = selectedDate && isPast(selectedDate) && !isToday(selectedDate);
-
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
@@ -286,7 +257,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
         </div>
         <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget || isSelectedDateInPast}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {currentTargetExists ? 'Update Target' : 'Save Target'}
+          Save Target
         </Button>
         <Separator />
          <div className="grid gap-4">
