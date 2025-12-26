@@ -69,6 +69,10 @@
       "description": "A user-created note.",
       "type": "object",
       "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the note."
+        },
         "content": {
           "type": "string",
           "description": "The content of the note."
@@ -77,11 +81,18 @@
           "type": "string",
           "format": "date-time",
           "description": "The timestamp when the note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the note was last updated."
         }
       },
       "required": [
+        "title",
         "content",
-        "createdAt"
+        "createdAt",
+        "updatedAt"
       ]
     }
   },

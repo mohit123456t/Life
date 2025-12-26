@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '../ui/button';
 import { useFirestore, useUser, useCollection } from '@/firebase';
@@ -8,8 +8,9 @@ import { collection, addDoc, doc, deleteDoc, updateDoc, serverTimestamp, query, 
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Loader2, Plus, Trash2, CheckCircle } from "lucide-react";
 import { useMemo } from 'react';
+import { Input } from '../ui/input';
+import { formatDistanceToNow } from 'date-fns';
 
-// Debounce function
 function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
   let timeout: NodeJS.Timeout;
   return (...args: Parameters<F>): Promise<ReturnType<F>> =>
@@ -21,8 +22,10 @@ function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
 
 type Note = {
   id: string;
+  title: string;
   content: string;
   createdAt: Timestamp;
+  updatedAt: Timestamp;
   status?: 'saving' | 'saved' | null;
 };
 
@@ -33,7 +36,7 @@ export function NotesSection() {
   
   const notesQuery = useMemo(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'notes'), orderBy('createdAt', 'desc'));
+    return query(collection(firestore, 'users', user.uid, 'notes'), orderBy('updatedAt', 'desc'));
   }, [user, firestore]);
   
   const { data: notes = [], loading } = useCollection<Omit<Note, 'id'>>(notesQuery);
@@ -46,20 +49,20 @@ export function NotesSection() {
     }
   }, [notes]);
 
-  const handleUpdateNoteContent = (id: string, content: string) => {
+  const handleUpdateNote = (id: string, field: 'title' | 'content', value: string) => {
     setLocalNotes(prevNotes => 
       prevNotes.map(note => 
-        note.id === id ? { ...note, content, status: 'saving' } : note
+        note.id === id ? { ...note, [field]: value, status: 'saving' } : note
       )
     );
-    debouncedUpdateNote(id, content);
+    debouncedUpdateNote(id, { [field]: value });
   };
 
-  const updateNoteInFirestore = async (id: string, content: string) => {
+  const updateNoteInFirestore = async (id: string, data: { title?: string; content?: string }) => {
     if (!user) return;
     const docRef = doc(firestore, 'users', user.uid, 'notes', id);
     try {
-      await updateDoc(docRef, { content });
+      await updateDoc(docRef, { ...data, updatedAt: serverTimestamp() });
       setLocalNotes(prevNotes => 
         prevNotes.map(note => 
           note.id === id ? { ...note, status: 'saved' } : note
@@ -86,8 +89,10 @@ export function NotesSection() {
     }
     try {
       await addDoc(collection(firestore, 'users', user.uid, 'notes'), {
+        title: 'Untitled Note',
         content: '',
         createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       });
       toast({ title: "New note added!" });
     } catch (error: any) {
@@ -105,6 +110,11 @@ export function NotesSection() {
       toast({ variant: "destructive", title: "Error deleting note", description: error.message });
     }
   };
+  
+  const formatTimestamp = (timestamp: Timestamp | null) => {
+    if (!timestamp) return '...';
+    return formatDistanceToNow(timestamp.toDate(), { addSuffix: true });
+  }
 
   return (
     <div className="space-y-6">
@@ -140,24 +150,35 @@ export function NotesSection() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {localNotes.map((note) => (
           <Card key={note.id} className="flex flex-col">
+             <CardHeader className="p-4 border-b">
+                <Input
+                  placeholder="Note Title"
+                  value={note.title}
+                  onChange={(e) => handleUpdateNote(note.id, 'title', e.target.value)}
+                  className="w-full h-full resize-none border-none focus-visible:ring-0 text-lg font-bold"
+                />
+            </CardHeader>
             <CardContent className="p-4 flex-grow">
                <Textarea
                   placeholder="Start typing your note..."
                   value={note.content}
-                  onChange={(e) => handleUpdateNoteContent(note.id, e.target.value)}
+                  onChange={(e) => handleUpdateNote(note.id, 'content', e.target.value)}
                   className="w-full h-full resize-none border-none focus-visible:ring-0 min-h-[150px]"
                 />
             </CardContent>
-            <div className="flex items-center justify-between p-2 border-t text-xs text-muted-foreground">
+            <CardFooter className="flex items-center justify-between p-2 border-t text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 {note.status === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /><span>Saving...</span></>}
                 {note.status === 'saved' && <><CheckCircle className="h-3 w-3 text-green-500" /><span>Saved!</span></>}
+                {note.status !== 'saving' && note.status !== 'saved' && note.updatedAt && (
+                   <span>{formatTimestamp(note.updatedAt)}</span>
+                )}
               </div>
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDeleteNote(note.id)}>
                 <Trash2 className="h-4 w-4" />
                 <span className="sr-only">Delete note</span>
               </Button>
-            </div>
+            </CardFooter>
           </Card>
         ))}
       </div>
