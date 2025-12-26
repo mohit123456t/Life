@@ -369,7 +369,7 @@ const SidebarHeader = React.forwardRef<
       ref={ref}
       data-sidebar="header"
       className={cn("flex flex-col gap-2 p-2",
-      "group-data-[state=collapsed]:p-0",
+      "group-data-[state=collapsed]:p-0 group-data-[state=collapsed]:hidden",
       className)}
       {...props}
     />
@@ -386,7 +386,7 @@ const SidebarFooter = React.forwardRef<
       ref={ref}
       data-sidebar="footer"
       className={cn("flex flex-col gap-2 p-2", 
-      "group-data-[state=collapsed]:p-0",
+      "group-data-[state=collapsed]:p-0 group-data-[state=collapsed]:hidden",
       className)}
       {...props}
     />
@@ -419,6 +419,7 @@ const SidebarContent = React.forwardRef<
       data-sidebar="content"
       className={cn(
         "flex min-h-0 flex-1 flex-col gap-2 overflow-auto",
+        "group-data-[state=collapsed]:hidden",
         className
       )}
       {...props}
