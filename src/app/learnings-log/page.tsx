@@ -27,7 +27,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Button } from '@/components/ui/button';
+import { UserNav } from '@/components/dashboard/user-nav';
 
 export default function LearningsLogPage() {
   const [learningsLog, setLearningsLog] = useState('');
@@ -76,7 +76,7 @@ export default function LearningsLogPage() {
                   <span>Learnings Log</span>
                 </Link>
               </SidebarMenuButton>
-            </SidebarMenuItem>
+            </- SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/notes'}>
                 <Link href="/notes">
@@ -105,9 +105,7 @@ export default function LearningsLogPage() {
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Learnings Log</h2>
           </div>
-          <Button variant="outline" asChild>
-            <Link href="/signup">Sign Up</Link>
-          </Button>
+          <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <LearningsLog learningsLog={learningsLog} setLearningsLog={setLearningsLog} />

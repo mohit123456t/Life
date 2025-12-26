@@ -28,8 +28,8 @@ import Link from 'next/link';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { ProgressAnalysis } from '@/components/dashboard/progress-analysis';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
+import { UserNav } from '@/components/dashboard/user-nav';
 
 export default function DashboardPage() {
   const [dailyTarget, setDailyTarget] = useState('');
@@ -108,9 +108,7 @@ export default function DashboardPage() {
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Dashboard</h2>
           </div>
-          <Button variant="outline" asChild>
-              <Link href="/signup">Sign Up</Link>
-          </Button>
+          <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

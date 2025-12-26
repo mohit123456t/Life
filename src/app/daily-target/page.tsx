@@ -27,7 +27,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { Button } from '@/components/ui/button';
+import { UserNav } from '@/components/dashboard/user-nav';
 
 export default function DailyTargetPage() {
   const [dailyTarget, setDailyTarget] = useState('');
@@ -105,9 +105,7 @@ export default function DailyTargetPage() {
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Daily Target</h2>
           </div>
-          <Button variant="outline" asChild>
-            <Link href="/signup">Sign Up</Link>
-          </Button>
+          <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget dailyTarget={dailyTarget} setDailyTarget={setDailyTarget} />
