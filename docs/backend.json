@@ -46,9 +46,14 @@
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "targetDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The target date to achieve the goal."
         }
       },
-      "required": ["title", "status", "createdAt"]
+      "required": ["title", "status", "createdAt", "targetDate"]
     },
     "dailyTarget": {
       "title": "Daily Target",

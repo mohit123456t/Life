@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Goal as GoalIcon, Plus, Trash2, Edit, Loader2, Save } from "lucide-react";
+import { Goal as GoalIcon, Plus, Trash2, Edit, Loader2, Save, CalendarIcon, CalendarDays } from "lucide-react";
 import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, addDoc, serverTimestamp, query, orderBy, Timestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -28,8 +28,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar } from '../ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { Label } from '../ui/label';
 
 type Goal = {
   id: string;
@@ -37,6 +41,7 @@ type Goal = {
   description: string;
   status: 'in-progress' | 'achieved';
   createdAt: Timestamp;
+  targetDate: Timestamp;
 };
 
 export function Goals() {
@@ -44,8 +49,11 @@ export function Goals() {
   const user = useUser();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
+  
   const [newGoalTitle, setNewGoalTitle] = useState('');
   const [newGoalDescription, setNewGoalDescription] = useState('');
+  const [newGoalTargetDate, setNewGoalTargetDate] = useState<Date | undefined>();
+
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
 
   const goalsQuery = useMemo(() => {
@@ -55,6 +63,12 @@ export function Goals() {
 
   const { data: goals, loading } = useCollection<Omit<Goal, 'id'>>(goalsQuery);
 
+  const resetAddForm = () => {
+    setNewGoalTitle('');
+    setNewGoalDescription('');
+    setNewGoalTargetDate(undefined);
+  };
+  
   const handleAddNewGoal = async () => {
     if (!user) {
       toast({ variant: "destructive", title: "Not signed in" });
@@ -64,6 +78,10 @@ export function Goals() {
       toast({ variant: "destructive", title: "Title is required" });
       return;
     }
+     if (!newGoalTargetDate) {
+      toast({ variant: "destructive", title: "Target date is required" });
+      return;
+    }
     setIsSaving(true);
     try {
       await addDoc(collection(firestore, 'users', user.uid, 'goals'), {
@@ -71,10 +89,10 @@ export function Goals() {
         description: newGoalDescription,
         status: 'in-progress',
         createdAt: serverTimestamp(),
+        targetDate: Timestamp.fromDate(newGoalTargetDate),
       });
       toast({ title: "New goal added!" });
-      setNewGoalTitle('');
-      setNewGoalDescription('');
+      resetAddForm();
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error adding goal", description: error.message });
     } finally {
@@ -84,12 +102,17 @@ export function Goals() {
 
   const handleUpdateGoal = async () => {
     if (!user || !editingGoal) return;
+    if (!editingGoal.targetDate) {
+       toast({ variant: "destructive", title: "Target date is required" });
+       return;
+    }
     setIsSaving(true);
     const docRef = doc(firestore, 'users', user.uid, 'goals', editingGoal.id);
     try {
       await updateDoc(docRef, {
         title: editingGoal.title,
         description: editingGoal.description,
+        targetDate: editingGoal.targetDate,
       });
       toast({ title: "Goal updated!" });
       setEditingGoal(null);
@@ -126,7 +149,7 @@ export function Goals() {
               <CardDescription>Define your long-term objectives and track your progress.</CardDescription>
             </div>
           </div>
-           <Dialog>
+           <Dialog onOpenChange={(isOpen) => !isOpen && resetAddForm()}>
               <DialogTrigger asChild>
                 <Button>
                   <Plus className="mr-2 h-4 w-4" />
@@ -137,22 +160,51 @@ export function Goals() {
                 <DialogHeader>
                   <DialogTitle>Add a New Goal</DialogTitle>
                   <DialogDescription>
-                    What's the next big thing you want to achieve?
+                    What's the next big thing you want to achieve? Set a target date to stay on track.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                  <Input
-                    id="goal-title"
-                    placeholder="Goal Title (e.g., Master Next.js)"
-                    value={newGoalTitle}
-                    onChange={(e) => setNewGoalTitle(e.target.value)}
-                  />
-                  <Textarea
-                    id="goal-description"
-                    placeholder="Goal Description (optional)"
-                    value={newGoalDescription}
-                    onChange={(e) => setNewGoalDescription(e.target.value)}
-                  />
+                  <div className="grid gap-2">
+                    <Label htmlFor="goal-title">Goal Title</Label>
+                    <Input
+                      id="goal-title"
+                      placeholder="e.g., Master Next.js"
+                      value={newGoalTitle}
+                      onChange={(e) => setNewGoalTitle(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="goal-description">Description (optional)</Label>
+                    <Textarea
+                      id="goal-description"
+                      placeholder="Describe your goal in more detail"
+                      value={newGoalDescription}
+                      onChange={(e) => setNewGoalDescription(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="target-date">Target Date</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            id="target-date"
+                            variant={"outline"}
+                            className={cn("w-full justify-start text-left font-normal",!newGoalTargetDate && "text-muted-foreground")}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {newGoalTargetDate ? format(newGoalTargetDate, "PPP") : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={newGoalTargetDate}
+                            onSelect={setNewGoalTargetDate}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                  </div>
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>
@@ -184,14 +236,22 @@ export function Goals() {
         {(goals || []).map((goal) => (
           <Card key={goal.id} className="flex flex-col animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
             <CardHeader>
-              <CardTitle>{(goal as Goal).title}</CardTitle>
-              <CardDescription className="text-primary font-semibold">{(goal as Goal).status}</CardDescription>
+              <div className="flex justify-between items-start">
+                  <div>
+                      <CardTitle>{(goal as Goal).title}</CardTitle>
+                      <CardDescription className="text-primary font-semibold capitalize">{(goal as Goal).status}</CardDescription>
+                  </div>
+                  <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <CalendarDays className="h-3 w-3" />
+                      {goal.targetDate ? format(goal.targetDate.toDate(), 'MMM d, yyyy') : 'No date'}
+                  </div>
+              </div>
             </CardHeader>
             <CardContent className="flex-grow">
               <p className="text-sm text-muted-foreground">{(goal as Goal).description}</p>
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
-                <Dialog>
+                <Dialog onOpenChange={(isOpen) => !isOpen && setEditingGoal(null)}>
                   <DialogTrigger asChild>
                      <Button variant="ghost" size="icon" onClick={() => openEditDialog(goal as Goal)}>
                         <Edit className="h-4 w-4" />
@@ -203,14 +263,44 @@ export function Goals() {
                         <DialogTitle>Edit Goal</DialogTitle>
                       </DialogHeader>
                       <div className="grid gap-4 py-4">
-                        <Input
-                          value={editingGoal.title}
-                          onChange={(e) => setEditingGoal({ ...editingGoal, title: e.target.value })}
-                        />
-                        <Textarea
-                          value={editingGoal.description}
-                          onChange={(e) => setEditingGoal({ ...editingGoal, description: e.target.value })}
-                        />
+                        <div className="grid gap-2">
+                            <Label htmlFor="edit-goal-title">Goal Title</Label>
+                            <Input
+                            id="edit-goal-title"
+                            value={editingGoal.title}
+                            onChange={(e) => setEditingGoal({ ...editingGoal, title: e.target.value })}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                             <Label htmlFor="edit-goal-description">Description</Label>
+                            <Textarea
+                            id="edit-goal-description"
+                            value={editingGoal.description}
+                            onChange={(e) => setEditingGoal({ ...editingGoal, description: e.target.value })}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="edit-target-date">Target Date</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <Button
+                                    id="edit-target-date"
+                                    variant={"outline"}
+                                    className={cn("w-full justify-start text-left font-normal", !editingGoal.targetDate && "text-muted-foreground")}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {editingGoal.targetDate ? format(editingGoal.targetDate.toDate(), "PPP") : <span>Pick a date</span>}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={editingGoal.targetDate.toDate()}
+                                    onSelect={(date) => date && setEditingGoal({ ...editingGoal, targetDate: Timestamp.fromDate(date) })}
+                                />
+                                </PopoverContent>
+                            </Popover>
+                         </div>
                       </div>
                       <DialogFooter>
                          <DialogClose asChild>
@@ -233,7 +323,7 @@ export function Goals() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete your goal and all associated daily targets. This action cannot be undone.
+                        This will permanently delete your goal. This action cannot be undone.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
