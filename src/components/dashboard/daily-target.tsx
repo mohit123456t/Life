@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 
@@ -36,22 +36,16 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const isAddingNew = useRef(false);
+  const [isAddingNew, setIsAddingNew] = useState(false);
 
   useEffect(() => {
-    if (isAddingNew.current) {
-        isAddingNew.current = false;
-        return;
+    if (!selectedDate || isAddingNew) {
+      return;
     }
-    if (selectedDate) {
-      const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const existingTarget = allTargets.find(t => t.id === dateString);
-      setDailyTarget(existingTarget?.target || '');
-    } else {
-      setDailyTarget('');
-    }
-  }, [selectedDate, allTargets, setDailyTarget]);
-
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    const existingTarget = allTargets.find(t => t.id === dateString);
+    setDailyTarget(existingTarget?.target || '');
+  }, [selectedDate, allTargets, setDailyTarget, isAddingNew]);
 
   const handleSaveTarget = async () => {
     if (!user) {
@@ -87,10 +81,12 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
         target: dailyTarget,
         date: serverTimestamp(),
       }, { merge: true });
+
       toast({
         title: "Target Saved",
         description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
       });
+      setIsAddingNew(false);
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -103,15 +99,18 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   };
 
   const handleAddNew = () => {
-    isAddingNew.current = true;
+    setIsAddingNew(true);
     setSelectedDate(new Date());
     setDailyTarget('');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
-    isAddingNew.current = false;
+    setIsAddingNew(false);
     setSelectedDate(date);
   }
+
+  const currentTargetExists = allTargets.some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
+  const buttonText = isAddingNew || !currentTargetExists ? 'Save Target' : 'Update Target';
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
@@ -168,7 +167,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
         </div>
         <Button onClick={handleSaveTarget} disabled={isLoading} className="w-full md:w-auto">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {allTargets.find(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')) && !isAddingNew.current ? 'Update Target' : 'Save Target'}
+          {buttonText}
         </Button>
         <Separator />
          <div className="grid gap-4">
