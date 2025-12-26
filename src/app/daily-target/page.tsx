@@ -29,31 +29,43 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import { format } from 'date-fns';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+
+export type Target = {
+  id: string;
+  target: string;
+  date: string;
+};
 
 export default function DailyTargetPage() {
   const [dailyTarget, setDailyTarget] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [allTargets, setAllTargets] = useState<Target[]>([]);
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
 
   useEffect(() => {
-    const fetchTarget = async () => {
-      if (user && selectedDate && firestore) {
-        const dateString = format(selectedDate, 'yyyy-MM-dd');
-        const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setDailyTarget(docSnap.data().target);
-        } else {
-          setDailyTarget('');
-        }
-      }
-    };
-    fetchTarget();
-  }, [user, selectedDate, firestore]);
+    if (user && firestore) {
+      const targetsCollectionRef = collection(firestore, 'users', user.uid, 'dailyTargets');
+      const q = query(targetsCollectionRef, orderBy('date', 'desc'));
+      
+      const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const targetsData: Target[] = [];
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          targetsData.push({
+            id: doc.id,
+            target: data.target,
+            date: data.date?.toDate()?.toLocaleDateString() || doc.id,
+          });
+        });
+        setAllTargets(targetsData);
+      });
+
+      return () => unsubscribe();
+    }
+  }, [user, firestore]);
 
 
   return (
@@ -136,6 +148,7 @@ export default function DailyTargetPage() {
               setDailyTarget={setDailyTarget}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              allTargets={allTargets}
             />
         </main>
       </SidebarInset>

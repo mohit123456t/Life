@@ -11,22 +11,40 @@ import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, Target } from "lucide-react";
+import { CalendarIcon, Loader2, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { ScrollArea } from '../ui/scroll-area';
+import { Separator } from '../ui/separator';
+
+type Target = {
+  id: string;
+  target: string;
+  date: string;
+};
 
 type DailyTargetProps = {
   dailyTarget: string;
   setDailyTarget: Dispatch<SetStateAction<string>>;
   selectedDate: Date | undefined;
   setSelectedDate: Dispatch<SetStateAction<Date | undefined>>;
+  allTargets: Target[];
 };
 
-export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSelectedDate }: DailyTargetProps) {
+export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSelectedDate, allTargets }: DailyTargetProps) {
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
+
+  useEffect(() => {
+    if (selectedDate) {
+      const dateString = format(selectedDate, 'yyyy-MM-dd');
+      const existingTarget = allTargets.find(t => t.id === dateString);
+      setDailyTarget(existingTarget?.target || '');
+    }
+  }, [selectedDate, allTargets, setDailyTarget]);
+
 
   const handleSaveTarget = async () => {
     if (!user) {
@@ -80,52 +98,72 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
       <CardHeader className="flex flex-row items-center gap-4">
-        <Target className="w-8 h-8 text-primary" />
+        <TargetIcon className="w-8 h-8 text-primary" />
         <div>
-          <CardTitle className="font-headline">Daily Target</CardTitle>
-          <CardDescription>Set a daily target to achieve. Select a date and write your goal.</CardDescription>
+          <CardTitle className="font-headline">Add or Edit Daily Target</CardTitle>
+          <CardDescription>Select a date and set a new goal or update an existing one.</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="grid gap-6">
-        <div className="grid gap-2">
-            <Label htmlFor="date">Date</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "w-[280px] justify-start text-left font-normal",
-                    !selectedDate && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid gap-2 content-start">
+              <Label htmlFor="date">Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="daily-target-input">What's your main goal for the day?</Label>
+            <Input
+              id="daily-target-input"
+              placeholder="e.g., Learn about Next.js Server Components"
+              value={dailyTarget}
+              onChange={(e) => setDailyTarget(e.target.value)}
+              className="text-base"
+            />
+          </div>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="daily-target-input">What's your main goal for today?</Label>
-          <Input
-            id="daily-target-input"
-            placeholder="e.g., Learn about Next.js Server Components"
-            value={dailyTarget}
-            onChange={(e) => setDailyTarget(e.target.value)}
-            className="text-base"
-          />
-        </div>
-        <Button onClick={handleSaveTarget} disabled={isLoading}>
+        <Button onClick={handleSaveTarget} disabled={isLoading} className="w-full md:w-auto">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save Target
+          {allTargets.find(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')) ? 'Update Target' : 'Save Target'}
         </Button>
+        <Separator />
+         <div className="grid gap-4">
+          <h3 className="font-headline text-lg">Your Targets</h3>
+          <ScrollArea className="h-72">
+            <div className="space-y-4 pr-4">
+              {allTargets.length > 0 ? (
+                allTargets.map((t) => (
+                  <div key={t.id} className="p-3 rounded-md border bg-card">
+                    <p className="font-semibold">{t.date}</p>
+                    <p className="text-muted-foreground">{t.target}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center">You haven't set any targets yet.</p>
+              )}
+            </div>
+          </ScrollArea>
+        </div>
       </CardContent>
     </Card>
   );
