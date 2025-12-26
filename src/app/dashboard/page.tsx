@@ -1,7 +1,8 @@
 
 "use client";
 
-import React, { useMemo } from 'react';
+import React, "use client";
+
 import {
   Sidebar,
   SidebarContent,
@@ -28,8 +29,11 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, Timestamp } from 'firebase/firestore';
+import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
+import { useMemo } from 'react';
+import { subDays, format } from 'date-fns';
+import { ProgressChart } from '@/components/dashboard/progress-chart';
 
 export type Target = {
   id: string;
@@ -46,7 +50,7 @@ export default function DashboardPage() {
 
   const targetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'dailyTargets'));
+    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
   }, [user, firestore]);
 
   const { data: targets, loading: targetsLoading } = useCollection<Omit<Target, 'id'>>(targetsQuery);
@@ -61,6 +65,20 @@ export default function DashboardPage() {
     const successRate = relevantTargets > 0 ? Math.round((completed / relevantTargets) * 100) : 0;
     
     return { total, completed, pending, successRate };
+  }, [targets]);
+
+  const chartData = useMemo(() => {
+    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
+    const data = last7Days.map(date => {
+      const formattedDate = format(date, 'yyyy-MM-dd');
+      const dayTargets = (targets || []).filter(t => format(t.date.toDate(), 'yyyy-MM-dd') === formattedDate);
+      const completed = dayTargets.filter(t => t.status === 'done').length;
+      return {
+        date: format(date, 'MMM d'),
+        completed,
+      };
+    });
+    return data;
   }, [targets]);
   
   return (
@@ -142,6 +160,7 @@ export default function DashboardPage() {
              successRate={progressData.successRate}
              loading={targetsLoading}
           />
+          <ProgressChart data={chartData} loading={targetsLoading} />
         </main>
       </SidebarInset>
     </SidebarProvider>
