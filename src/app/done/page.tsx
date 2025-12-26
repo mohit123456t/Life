@@ -96,12 +96,11 @@ export default function DonePage() {
         <SidebarFooter>
           <ThemeToggle />
           <UserNav />
-          <SidebarTrigger />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger className="md:hidden"/>
+          <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Done</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
