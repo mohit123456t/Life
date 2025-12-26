@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DailyTarget } from '@/components/dashboard/daily-target';
 import {
   SidebarProvider,
@@ -28,10 +28,33 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 export default function DailyTargetPage() {
   const [dailyTarget, setDailyTarget] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const user = useUser();
+
+  useEffect(() => {
+    const fetchTarget = async () => {
+      if (user && selectedDate && firestore) {
+        const dateString = format(selectedDate, 'yyyy-MM-dd');
+        const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setDailyTarget(docSnap.data().target);
+        } else {
+          setDailyTarget('');
+        }
+      }
+    };
+    fetchTarget();
+  }, [user, selectedDate, firestore]);
+
 
   return (
     <SidebarProvider>
@@ -108,7 +131,12 @@ export default function DailyTargetPage() {
           <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <DailyTarget dailyTarget={dailyTarget} setDailyTarget={setDailyTarget} />
+            <DailyTarget 
+              dailyTarget={dailyTarget} 
+              setDailyTarget={setDailyTarget}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
+            />
         </main>
       </SidebarInset>
     </SidebarProvider>
