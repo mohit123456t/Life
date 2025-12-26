@@ -23,34 +23,22 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { useFirestore, useUser, useCollection } from '@/firebase';
-import { collection, query, Timestamp } from 'firebase/firestore';
-import React, { useMemo } from 'react';
-import { ProgressSummary, type Target as TargetType } from '@/components/dashboard/progress-summary';
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 
 export default function DashboardPage() {
   const pathname = usePathname();
-  const firestore = useFirestore();
-  const user = useUser();
   
-  const allTargetsQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'dailyTargets'));
-  }, [user, firestore]);
-  
-  const { data: allTargets } = useCollection<Omit<TargetType, 'id'>>(allTargetsQuery);
-
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <h1 className="text-xl font-bold font-headline">Progress Tracker</h1>
           </div>
         </SidebarHeader>
@@ -120,12 +108,14 @@ export default function DashboardPage() {
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
-          <ProgressSummary targets={allTargets as TargetType[]} />
-          <div className="grid gap-6">
-            <div id="progress-chart">
-              <ProgressChart targets={allTargets as TargetType[]} />
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+                <CardTitle>Welcome to your Progress Tracker!</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>Use the sidebar to navigate and start tracking your goals and daily targets.</p>
+            </CardContent>
+          </Card>
         </main>
       </SidebarInset>
     </SidebarProvider>
