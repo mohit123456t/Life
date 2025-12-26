@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LearningsLog } from '@/components/dashboard/learnings-log';
 import {
   SidebarProvider,
@@ -28,10 +28,35 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 export default function LearningsLogPage() {
   const [learningsLog, setLearningsLog] = useState('');
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const user = useUser();
+
+  useEffect(() => {
+    if (user && firestore) {
+      const dateString = format(new Date(), 'yyyy-MM-dd');
+      const docRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
+      
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setLearningsLog(docSnap.data().log);
+        } else {
+          setLearningsLog('');
+        }
+      }, (error) => {
+        console.error("Error fetching today's learning log:", error);
+      });
+
+      return () => unsubscribe();
+    }
+  }, [user, firestore]);
+
 
   return (
     <SidebarProvider>
@@ -76,7 +101,7 @@ export default function LearningsLogPage() {
                   <span>Learnings Log</span>
                 </Link>
               </SidebarMenuButton>
-            </- SidebarMenuItem>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/notes'}>
                 <Link href="/notes">

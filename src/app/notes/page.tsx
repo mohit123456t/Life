@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NotesSection } from '@/components/dashboard/notes-section';
 import {
   SidebarProvider,
@@ -28,10 +28,32 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 export default function NotesPage() {
   const [notes, setNotes] = useState('');
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const user = useUser();
+
+  useEffect(() => {
+    if (user && firestore) {
+      const docRef = doc(firestore, 'users', user.uid, 'notes', 'main');
+      
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setNotes(docSnap.data().content);
+        } else {
+          setNotes('');
+        }
+      }, (error) => {
+        console.error("Error fetching notes:", error);
+      });
+
+      return () => unsubscribe();
+    }
+  }, [user, firestore]);
 
   return (
     <SidebarProvider>

@@ -1,6 +1,5 @@
 
 "use client";
-import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +16,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 
-type Target = {
+export type Target = {
   id: string;
   target: string;
   date: string;
@@ -34,12 +33,8 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [isAddingNew, setIsAddingNew] = useState(false);
-
+  
   useEffect(() => {
-    if (isAddingNew) {
-      return; 
-    }
     if (selectedDate) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = allTargets.find(t => t.id === dateString);
@@ -47,7 +42,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     } else {
       setLocalDailyTarget('');
     }
-  }, [selectedDate, allTargets, isAddingNew]);
+  }, [selectedDate, allTargets]);
 
 
   const handleSaveTarget = async () => {
@@ -80,45 +75,39 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     const dateString = format(selectedDate, 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
     
-    try {
-      await setDoc(docRef, {
-        target: localDailyTarget,
-        date: selectedDate, // Storing the date object
-      }, { merge: true });
-
+    setDoc(docRef, {
+      target: localDailyTarget,
+      date: selectedDate,
+    }, { merge: true }).then(() => {
       toast({
           title: "Target Saved",
           description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
       });
-      
-      setIsAddingNew(false);
       setLocalDailyTarget(''); 
       setSelectedDate(undefined);
-
-    } catch (error: any) {
-        toast({
+    }).catch((error: any) => {
+       toast({
             variant: "destructive",
             title: "Error saving target",
             description: error.message,
         });
-    } finally {
-        setIsLoading(false);
-    }
+    }).finally(() => {
+       setIsLoading(false);
+    });
   };
   
   const handleAddNew = () => {
-    setIsAddingNew(true);
     setSelectedDate(new Date());
     setLocalDailyTarget('');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
-    setIsAddingNew(false);
     setSelectedDate(date);
   }
 
   const currentTargetExists = allTargets.some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
-  const buttonText = isAddingNew || !currentTargetExists ? 'Save Target' : 'Update Target';
+  const buttonText = !selectedDate || !currentTargetExists ? 'Save Target' : 'Update Target';
+
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">

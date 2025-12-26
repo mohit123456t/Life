@@ -44,20 +44,33 @@ export default function DashboardPage() {
   useEffect(() => {
     if (user && firestore) {
       const dateString = format(new Date(), 'yyyy-MM-dd');
-      const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
       
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      const targetDocRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
+      const unsubscribeTarget = onSnapshot(targetDocRef, (docSnap) => {
         if (docSnap.exists()) {
           setDailyTarget(docSnap.data().target);
         } else {
-          setDailyTarget(''); // Clear target if document doesn't exist for today
+          setDailyTarget(''); 
         }
       }, (error) => {
         console.error("Error fetching today's target:", error);
-        // We can optionally show a toast or message to the user here
       });
 
-      return () => unsubscribe(); // Cleanup the listener on unmount
+      const learningsDocRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
+      const unsubscribeLearnings = onSnapshot(learningsDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setLearningsLog(docSnap.data().log);
+        } else {
+          setLearningsLog('');
+        }
+      }, (error) => {
+        console.error("Error fetching today's learning log:", error);
+      });
+
+      return () => {
+        unsubscribeTarget();
+        unsubscribeLearnings();
+      };
     }
   }, [user, firestore]);
 
