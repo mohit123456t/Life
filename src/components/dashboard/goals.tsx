@@ -53,7 +53,7 @@ export function Goals() {
     return query(collection(firestore, 'users', user.uid, 'goals'), orderBy('createdAt', 'desc'));
   }, [user, firestore]);
 
-  const { data: goals = [], loading } = useCollection<Omit<Goal, 'id'>>(goalsQuery);
+  const { data: goals, loading } = useCollection<Omit<Goal, 'id'>>(goalsQuery);
 
   const handleAddNewGoal = async () => {
     if (!user) {
@@ -173,7 +173,7 @@ export function Goals() {
          </div>
       )}
 
-      {!loading && goals.length === 0 && (
+      {!loading && (!goals || goals.length === 0) && (
           <div className="text-center text-muted-foreground py-16">
               <p>You haven't set any goals yet.</p>
               <p>Click "Add New Goal" to get started!</p>
@@ -181,14 +181,14 @@ export function Goals() {
       )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {(goals as Goal[]).map((goal) => (
+        {(goals || []).map((goal) => (
           <Card key={goal.id} className="flex flex-col">
             <CardHeader>
-              <CardTitle>{goal.title}</CardTitle>
-              <CardDescription className="text-primary font-semibold">{goal.status}</CardDescription>
+              <CardTitle>{(goal as Goal).title}</CardTitle>
+              <CardDescription className="text-primary font-semibold">{(goal as Goal).status}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">{goal.description}</p>
+              <p className="text-sm text-muted-foreground">{(goal as Goal).description}</p>
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
                 <Dialog>
