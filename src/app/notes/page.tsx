@@ -22,7 +22,6 @@ import {
   Target,
   Goal,
   LayoutDashboard,
-  Home,
   CheckCircle,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -98,18 +97,13 @@ export default function NotesPage() {
         <SidebarFooter>
           <ThemeToggle />
           <UserNav />
+          <SidebarTrigger />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center gap-4 bg-background p-2 border-b">
-          <div className="md:hidden">
-            <SidebarTrigger />
-          </div>
+        <div className="p-2 flex items-center gap-4">
           <h1 className="text-lg font-semibold">Notes</h1>
-          <div className="hidden md:block">
-              <SidebarTrigger />
-          </div>
-        </header>
+        </div>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <NotesSection />
         </main>
