@@ -1,8 +1,6 @@
 
 "use client";
 
-import React, "use client";
-
 import {
   Sidebar,
   SidebarContent,
