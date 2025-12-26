@@ -35,7 +35,11 @@ export function NotesSection() {
 
   useEffect(() => {
     if (notes) {
-      setLocalNotes(notes);
+      setLocalNotes(notes.map(note => ({
+        ...note,
+        title: note.title ?? '',
+        content: note.content ?? '',
+      })));
     }
   }, [notes]);
 
