@@ -20,6 +20,7 @@ import {
   Goal,
   LayoutDashboard,
   CheckCircle,
+  Lightbulb,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -170,6 +171,14 @@ export default function DashboardPage() {
                 <Link href="/learnings-log">
                   <BookOpen />
                   <span>Learnings Log</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/new-learnings'}>
+                <Link href="/new-learnings">
+                  <Lightbulb />
+                  <span>New Learnings</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
