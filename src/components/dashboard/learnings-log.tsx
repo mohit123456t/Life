@@ -1,3 +1,4 @@
+
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useState, useEffect } from 'react';
@@ -39,13 +40,19 @@ type LearningsLogProps = {
 };
 
 export function LearningsLog({ allLearnings }: LearningsLogProps) {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [dailyActivities, setDailyActivities] = useState('');
   const [plannedActivities, setPlannedActivities] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    setSelectedDate(new Date());
+  }, []);
 
   const learningLog = React.useMemo(() => {
       if (!selectedDate || !allLearnings) return null;
@@ -148,7 +155,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                         )}
                     >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                        {isClient && selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
                     </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0">
@@ -255,3 +262,5 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     </Card>
   );
 }
+
+    
