@@ -162,6 +162,9 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
     }
   };
 
+  const isSelectedDateInPast = selectedDate && isPast(selectedDate) && !isToday(selectedDate);
+
+
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 h-full animate-fade-in">
       <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -214,11 +217,11 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                 className="min-h-[200px]"
                 value={newLearnings}
                 onChange={(e) => setNewLearnings(e.target.value)}
-                disabled={!selectedDate}
+                disabled={!selectedDate || isSelectedDateInPast}
               />
             </div>
         </div>
-         <Button onClick={handleSave} disabled={isLoading || !selectedDate} className="mt-4">
+         <Button onClick={handleSave} disabled={isLoading || !selectedDate || isSelectedDateInPast} className="mt-4">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Log
         </Button>
@@ -343,3 +346,5 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
     </Card>
   );
 }
+
+    
