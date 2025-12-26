@@ -1,4 +1,3 @@
-
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -39,15 +38,13 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const [isAddingNew, setIsAddingNew] = useState(false);
 
   useEffect(() => {
-    if (!selectedDate || isAddingNew) {
-      return;
-    }
+    if (isAddingNew || !selectedDate) return;
     const dateString = format(selectedDate, 'yyyy-MM-dd');
     const existingTarget = allTargets.find(t => t.id === dateString);
     setDailyTarget(existingTarget?.target || '');
-  }, [selectedDate, allTargets, setDailyTarget, isAddingNew]);
+  }, [selectedDate, allTargets, isAddingNew, setDailyTarget]);
 
-  const handleSaveTarget = async () => {
+  const handleSaveTarget = () => {
     if (!user) {
       toast({
         variant: "destructive",
@@ -74,30 +71,33 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
     }
 
     setIsLoading(true);
-    try {
-      const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
-      await setDoc(docRef, {
-        target: dailyTarget,
-        date: serverTimestamp(),
-      }, { merge: true });
-
-      toast({
-        title: "Target Saved",
-        description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
-      });
-      setIsAddingNew(false);
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error saving target",
-        description: error.message,
-      });
-    } finally {
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
+    
+    // Optimistic update
+    setDoc(docRef, {
+      target: dailyTarget,
+      date: serverTimestamp(),
+    }, { merge: true }).then(() => {
+        toast({
+            title: "Target Saved",
+            description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
+        });
+    }).catch((error: any) => {
+        toast({
+            variant: "destructive",
+            title: "Error saving target",
+            description: error.message,
+        });
+    }).finally(() => {
         setIsLoading(false);
-    }
-  };
+    });
 
+    setIsAddingNew(false);
+    setDailyTarget(''); // Clear input after saving
+    setSelectedDate(undefined);
+  };
+  
   const handleAddNew = () => {
     setIsAddingNew(true);
     setSelectedDate(new Date());
