@@ -35,7 +35,6 @@ export type Learning = {
   id: string;
   dailyActivities: string;
   plannedActivities: string;
-  newLearnings: string;
   date: Timestamp;
 }
 

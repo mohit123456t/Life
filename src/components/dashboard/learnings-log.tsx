@@ -10,7 +10,6 @@ import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from '@/lib/utils';
@@ -32,7 +31,6 @@ type Learning = {
   id: string;
   dailyActivities?: string;
   plannedActivities?: string;
-  newLearnings?: string;
   date: Timestamp;
 }
 
@@ -44,9 +42,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [dailyActivities, setDailyActivities] = useState('');
   const [plannedActivities, setPlannedActivities] = useState('');
-  const [newLearnings, setNewLearnings] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedView, setSelectedView] = useState<'activities' | 'learnings'>('activities');
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
@@ -61,11 +57,9 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     if (learningLog) {
       setDailyActivities(learningLog.dailyActivities || '');
       setPlannedActivities(learningLog.plannedActivities || '');
-      setNewLearnings(learningLog.newLearnings || '');
     } else {
       setDailyActivities('');
       setPlannedActivities('');
-      setNewLearnings('');
     }
   }, [learningLog]);
 
@@ -81,7 +75,6 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     setSelectedDate(new Date());
     setDailyActivities('');
     setPlannedActivities('');
-    setNewLearnings('');
   };
 
 
@@ -101,7 +94,6 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
       await setDoc(docRef, { 
         dailyActivities,
         plannedActivities,
-        newLearnings,
         date: Timestamp.fromDate(selectedDate) 
       }, { merge: true });
       toast({ title: "Learnings log saved!" });
@@ -140,7 +132,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
           <BookOpen className="w-8 h-8 text-primary" />
           <div>
             <CardTitle className="font-headline">Learnings Log</CardTitle>
-            <CardDescription>Log your daily activities and new insights for any date.</CardDescription>
+            <CardDescription>Log your daily activities for any date.</CardDescription>
           </div>
         </div>
          <div className="w-full md:w-auto flex flex-col md:flex-row gap-2 items-start md:items-center">
@@ -177,56 +169,30 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <Select value={selectedView} onValueChange={(value: 'activities' | 'learnings') => setSelectedView(value)}>
-            <SelectTrigger className="w-full md:w-1/3">
-              <SelectValue placeholder="Select a view" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="activities">Daily Activities</SelectItem>
-              <SelectItem value="learnings">New Learnings</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {selectedView === 'activities' && (
-            <div className="grid md:grid-cols-2 gap-4 animate-fade-in">
-              <div className="grid gap-2">
-                <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
-                <Textarea
-                  id="daily-activities-textarea"
-                  placeholder="e.g., Attended a meeting, worked on a project, read a book..."
-                  className="min-h-[200px]"
-                  value={dailyActivities}
-                  onChange={(e) => setDailyActivities(e.target.value)}
-                  disabled={!selectedDate}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="planned-activities-textarea">What was your plan for today?</Label>
-                <Textarea
-                  id="planned-activities-textarea"
-                  placeholder="e.g., Finish the report, prepare for the presentation..."
-                  className="min-h-[200px]"
-                  value={plannedActivities}
-                  onChange={(e) => setPlannedActivities(e.target.value)}
-                  disabled={!selectedDate}
-                />
-              </div>
-            </div>
-          )}
-
-          {selectedView === 'learnings' && (
-            <div className="grid gap-2 animate-fade-in">
-              <Label htmlFor="new-learnings-textarea">What are 5 new things you learned today?</Label>
+          <div className="grid md:grid-cols-2 gap-4 animate-fade-in">
+            <div className="grid gap-2">
+              <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
               <Textarea
-                id="new-learnings-textarea"
-                placeholder="e.g., 1. Server Components can fetch data on the server..."
+                id="daily-activities-textarea"
+                placeholder="e.g., Attended a meeting, worked on a project, read a book..."
                 className="min-h-[200px]"
-                value={newLearnings}
-                onChange={(e) => setNewLearnings(e.target.value)}
+                value={dailyActivities}
+                onChange={(e) => setDailyActivities(e.target.value)}
                 disabled={!selectedDate}
               />
             </div>
-          )}
+            <div className="grid gap-2">
+              <Label htmlFor="planned-activities-textarea">What was your plan for today?</Label>
+              <Textarea
+                id="planned-activities-textarea"
+                placeholder="e.g., Finish the report, prepare for the presentation..."
+                className="min-h-[200px]"
+                value={plannedActivities}
+                onChange={(e) => setPlannedActivities(e.target.value)}
+                disabled={!selectedDate}
+              />
+            </div>
+          </div>
         </div>
          <Button onClick={handleSave} disabled={isLoading || !selectedDate} className="mt-4">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -243,11 +209,11 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                   <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
                     <div>
                       <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
-                      <p className="text-sm text-muted-foreground truncate max-w-xs">
-                        {log.dailyActivities || 'No activities logged.'}
+                      <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
+                        <span className="font-medium">Did:</span> {log.dailyActivities || 'No activities logged.'}
                       </p>
                        <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
-                        <span className="font-medium">Learned:</span> {log.newLearnings || 'No learnings logged.'}
+                        <span className="font-medium">Planned:</span> {log.plannedActivities || 'No plans logged.'}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
