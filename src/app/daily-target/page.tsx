@@ -113,13 +113,14 @@ export default function DailyTargetPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <SidebarTrigger/>
           <ThemeToggle />
           <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger/>
+          <SidebarTrigger className="md:hidden"/>
           <h1 className="text-lg font-semibold">Daily Target</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">

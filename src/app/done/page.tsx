@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   SidebarProvider,
   Sidebar,
@@ -20,17 +20,53 @@ import {
   ClipboardList,
   Target,
   LayoutDashboard,
-  Goal,
+  Goal as GoalIcon,
   CheckCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DoneSection } from '@/components/dashboard/done-section';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+
+export type Target = {
+  id: string;
+  target: string;
+  date: Timestamp;
+  goalId: string;
+  status: 'pending' | 'done' | 'not-done';
+};
+
+export type Goal = {
+  id: string;
+  title: string;
+  description: string;
+  status: 'in-progress' | 'achieved';
+  createdAt: Timestamp;
+};
+
 
 export default function DonePage() {
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const user = useUser();
+
+  const targetsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
+  }, [user, firestore]);
+  
+  const { data: allTargets } = useCollection<Omit<Target, 'id'>>(targetsQuery);
+
+  const goalsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'goals'), orderBy('createdAt', 'desc'));
+  }, [user, firestore]);
+
+  const { data: goals } = useCollection<Omit<Goal, 'id'>>(goalsQuery);
+
 
   return (
     <SidebarProvider>
@@ -54,7 +90,7 @@ export default function DonePage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/goals'}>
                 <Link href="/goals">
-                  <Goal />
+                  <GoalIcon />
                   <span>Goals</span>
                 </Link>
               </SidebarMenuButton>
@@ -94,25 +130,18 @@ export default function DonePage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <SidebarTrigger/>
           <ThemeToggle />
           <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger/>
+          <SidebarTrigger className="md:hidden"/>
           <h1 className="text-lg font-semibold">Done</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Coming Soon!</CardTitle>
-                    <CardDescription>This is where you'll mark your targets and goals as done.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p>Stay tuned for updates.</p>
-                </CardContent>
-            </Card>
+           <DoneSection targets={allTargets as Target[]} goals={goals as Goal[]} />
         </main>
       </SidebarInset>
     </SidebarProvider>
