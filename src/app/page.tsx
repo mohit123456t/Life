@@ -19,9 +19,8 @@ import {
   BookOpen,
   ClipboardList,
   Target,
-  Bot,
+  Goal,
   LayoutDashboard,
-  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -77,6 +76,14 @@ export default function DashboardPage() {
                 <Link href="/notes">
                   <ClipboardList />
                   <span>Notes</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/goals'}>
+                <Link href="/goals">
+                  <Goal />
+                  <span>Goals</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
