@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 
@@ -35,7 +35,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const isAddingNew = useRef(false);
 
   useEffect(() => {
@@ -47,6 +47,8 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = allTargets.find(t => t.id === dateString);
       setDailyTarget(existingTarget?.target || '');
+    } else {
+      setDailyTarget('');
     }
   }, [selectedDate, allTargets, setDailyTarget]);
 
@@ -106,6 +108,11 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
     setDailyTarget('');
   };
 
+  const handleDateSelect = (date: Date | undefined) => {
+    isAddingNew.current = false;
+    setSelectedDate(date);
+  }
+
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
       <CardHeader className="flex flex-row items-center justify-between">
@@ -142,7 +149,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
                   <Calendar
                     mode="single"
                     selected={selectedDate}
-                    onSelect={setSelectedDate}
+                    onSelect={handleDateSelect}
                     initialFocus
                   />
                 </PopoverContent>
@@ -161,7 +168,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
         </div>
         <Button onClick={handleSaveTarget} disabled={isLoading} className="w-full md:w-auto">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {allTargets.find(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')) ? 'Update Target' : 'Save Target'}
+          {allTargets.find(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '')) && !isAddingNew.current ? 'Update Target' : 'Save Target'}
         </Button>
         <Separator />
          <div className="grid gap-4">
