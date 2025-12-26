@@ -1,18 +1,18 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, "use client";
+
 import {
-  SidebarProvider,
   Sidebar,
-  SidebarHeader,
   SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
-  SidebarInset,
-  SidebarRail,
+  SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import {
@@ -33,6 +33,7 @@ import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { format } from 'date-fns';
+import { useState, useEffect } from 'react';
 
 export default function DashboardPage() {
   const [dailyTarget, setDailyTarget] = useState('');
@@ -136,14 +137,13 @@ export default function DashboardPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            <SidebarTrigger/>
             <ThemeToggle />
             <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger className="md:hidden"/>
+          <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
