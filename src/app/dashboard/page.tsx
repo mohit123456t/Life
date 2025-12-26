@@ -30,7 +30,7 @@ import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
 import { useMemo } from 'react';
-import { subDays, format } from 'date-fns';
+import { subDays, format, isPast, isToday } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 
 
@@ -79,9 +79,22 @@ export default function DashboardPage() {
     if (!targets) return { total: 0, completed: 0, pending: 0, notDone: 0, successRate: 0 };
 
     const total = targets.length;
-    const completed = targets.filter(t => t.status === 'done').length;
-    const pending = targets.filter(t => t.status === 'pending').length;
-    const notDone = targets.filter(t => t.status === 'not-done').length;
+    let completed = 0;
+    let pending = 0;
+    let notDone = 0;
+
+    targets.forEach(t => {
+      if (t.status === 'done') {
+        completed++;
+      } else if (isPast(t.date.toDate()) && !isToday(t.date.toDate()) && t.status === 'pending') {
+        notDone++;
+      } else if (t.status === 'pending') {
+        pending++;
+      } else { // This case is for 'not-done' which is now implicitly calculated
+        notDone++;
+      }
+    });
+
     const relevantTargets = completed + notDone;
     const successRate = relevantTargets > 0 ? Math.round((completed / relevantTargets) * 100) : 0;
     
@@ -93,8 +106,13 @@ export default function DashboardPage() {
     const data = last7Days.map(date => {
       const formattedDate = format(date, 'yyyy-MM-dd');
       const dayTargets = (targets || []).filter(t => format(t.date.toDate(), 'yyyy-MM-dd') === formattedDate);
+      
       const completed = dayTargets.filter(t => t.status === 'done').length;
-      const notDone = dayTargets.filter(t => t.status === 'not-done').length;
+      
+      const notDone = dayTargets.filter(t => 
+        t.status === 'pending' && isPast(t.date.toDate()) && !isToday(t.date.toDate())
+      ).length;
+
       return {
         date: format(date, 'MMM d'),
         completed,

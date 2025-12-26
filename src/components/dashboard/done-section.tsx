@@ -7,10 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFirestore, useUser } from '@/firebase';
 import { doc, updateDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { format, isPast, isToday } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from '@/lib/utils';
 import { CheckCircle2, XCircle, Circle, Trophy, ListChecks } from 'lucide-react';
+import { Checkbox } from '../ui/checkbox';
 
 export type Target = {
   id: string;
@@ -38,12 +39,12 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
   const user = useUser();
   const { toast } = useToast();
 
-  const handleTargetStatusChange = async (targetId: string, status: 'pending' | 'done' | 'not-done') => {
+  const handleTargetStatusChange = async (targetId: string, isDone: boolean) => {
     if (!user) return;
     const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', targetId);
     try {
-      await updateDoc(docRef, { status });
-      toast({ title: "Target status updated!" });
+      await updateDoc(docRef, { status: isDone ? 'done' : 'pending' });
+      toast({ title: `Target marked as ${isDone ? 'done' : 'pending'}!` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error updating status", description: error.message });
     }
@@ -55,20 +56,36 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
     try {
       await updateDoc(docRef, { status });
       toast({ title: "Goal status updated!" });
-    } catch (error: any) {
+    } catch (error: any) => {
       toast({ variant: "destructive", title: "Error updating status", description: error.message });
     }
   };
 
-  const getStatusColor = (status: Target['status']) => {
-    switch (status) {
-      case 'done': return 'text-green-500';
-      case 'not-done': return 'text-red-500';
+  const getTargetEffectiveStatus = (target: Target): 'done' | 'not-done' | 'pending' => {
+    if (target.status === 'done') {
+      return 'done';
+    }
+    // If date is in the past and not today, and status is pending, it's 'not-done'
+    if (isPast(target.date.toDate()) && !isToday(target.date.toDate()) && target.status === 'pending') {
+      return 'not-done';
+    }
+    return 'pending';
+  };
+
+
+  const getStatusIndicator = (target: Target) => {
+    const effectiveStatus = getTargetEffectiveStatus(target);
+    switch (effectiveStatus) {
+      case 'done': 
+        return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+      case 'not-done': 
+        return <XCircle className="h-5 w-5 text-red-500" />;
       case 'pending':
       default:
-        return 'text-muted-foreground';
+        return <Circle className="h-5 w-5 text-muted-foreground" />;
     }
   };
+
 
   return (
     <Tabs defaultValue="targets" className="w-full">
@@ -80,30 +97,31 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
         <Card>
           <CardHeader>
             <CardTitle>Manage Your Daily Targets</CardTitle>
-            <CardDescription>Mark your daily targets as done, not done, or pending.</CardDescription>
+            <CardDescription>Mark your daily targets as complete by checking the box.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {(!targets || targets.length === 0) ? (
                 <p className="text-muted-foreground text-center py-8">No daily targets found.</p>
             ) : (
-                (targets || []).map(target => (
-                <div key={target.id} className="flex items-center justify-between p-3 rounded-md border">
-                    <div>
-                        <p className="font-semibold">{target.target}</p>
-                        <p className="text-sm text-muted-foreground">{format(target.date.toDate(), 'PPP')}</p>
+                (targets || []).map(target => {
+                  const effectiveStatus = getTargetEffectiveStatus(target);
+                  return (
+                    <div key={target.id} className="flex items-center justify-between p-3 rounded-md border">
+                        <div className="flex items-center gap-3">
+                           {getStatusIndicator(target)}
+                           <div>
+                              <p className={cn("font-semibold", effectiveStatus === 'done' && 'line-through')}>{target.target}</p>
+                              <p className="text-sm text-muted-foreground">{format(target.date.toDate(), 'PPP')}</p>
+                           </div>
+                        </div>
+                        <Checkbox
+                          checked={effectiveStatus === 'done'}
+                          onCheckedChange={(checked) => handleTargetStatusChange(target.id, !!checked)}
+                          aria-label={`Mark target '${target.target}' as done`}
+                        />
                     </div>
-                    <Select value={target.status} onValueChange={(value: Target['status']) => handleTargetStatusChange(target.id, value)}>
-                        <SelectTrigger className={cn("w-[140px]", getStatusColor(target.status))}>
-                            <SelectValue placeholder="Set status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="pending"><Circle className="inline-block mr-2 h-4 w-4 text-muted-foreground" />Pending</SelectItem>
-                            <SelectItem value="done"><CheckCircle2 className="inline-block mr-2 h-4 w-4 text-green-500" />Done</SelectItem>
-                            <SelectItem value="not-done"><XCircle className="inline-block mr-2 h-4 w-4 text-red-500" />Not Done</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                ))
+                  );
+                })
             )}
           </CardContent>
         </Card>
