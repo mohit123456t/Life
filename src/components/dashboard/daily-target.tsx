@@ -6,13 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useFirestore, useUser, useCollection } from '@/firebase';
-import { doc, setDoc, Timestamp, deleteDoc, collection, query, where } from 'firebase/firestore';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal } from "lucide-react";
+import { format, isPast, isToday } from 'date-fns';
+import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal, Eye } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import {
@@ -27,6 +27,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose, DialogTrigger } from "@/components/ui/dialog";
+
 
 export type Target = {
   id: string;
@@ -55,16 +57,18 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  
+  const [editingTarget, setEditingTarget] = useState<Target | null>(null);
+  const [viewingTarget, setViewingTarget] = useState<Target | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
   useEffect(() => {
-    if (selectedDate && isEditing) {
+    if (selectedDate && editingTarget) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = (allTargets || []).find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
       setSelectedGoalId(existingTarget?.goalId || 'none');
     }
-  }, [selectedDate, allTargets, isEditing]);
+  }, [selectedDate, allTargets, editingTarget]);
 
 
   const handleSaveTarget = async () => {
@@ -97,11 +101,13 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     const dateString = format(selectedDate, 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
     
+    const existingTarget = (allTargets || []).find(t => t.id === dateString);
+
     setDoc(docRef, {
       target: localDailyTarget,
       date: Timestamp.fromDate(selectedDate),
       goalId: selectedGoalId === 'none' ? '' : selectedGoalId,
-      status: 'pending'
+      status: existingTarget ? existingTarget.status : 'pending'
     }, { merge: true }).then(() => {
       toast({
           title: "Target Saved",
@@ -110,7 +116,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
       setLocalDailyTarget(''); 
       setSelectedDate(undefined);
       setSelectedGoalId('none');
-      setIsEditing(false);
+      setEditingTarget(null);
     }).catch((error: any) => {
        toast({
             variant: "destructive",
@@ -120,6 +126,24 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     }).finally(() => {
        setIsLoading(false);
     });
+  };
+
+  const handleUpdateTarget = async () => {
+    if (!user || !editingTarget) return;
+    setIsSaving(true);
+    const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', editingTarget.id);
+    try {
+      await setDoc(docRef, {
+        target: editingTarget.target,
+        goalId: editingTarget.goalId === 'none' ? '' : editingTarget.goalId
+      }, { merge: true });
+      toast({ title: "Target updated!" });
+      setEditingTarget(null);
+    } catch (error: any) {
+       toast({ variant: "destructive", title: "Error updating target", description: error.message });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteTarget = async (targetId: string) => {
@@ -144,32 +168,31 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     setSelectedDate(new Date());
     setLocalDailyTarget('');
     setSelectedGoalId('none');
-    setIsEditing(false); // Ensure we are in "add new" mode
+    setEditingTarget(null); 
   };
   
   const handleEdit = (target: Target) => {
-    setIsEditing(true);
-    setSelectedDate(target.date.toDate());
-    setLocalDailyTarget(target.target);
-    setSelectedGoalId(target.goalId || 'none');
+    setEditingTarget({ ...target, goalId: target.goalId || 'none' });
   };
+
+  const handleView = (target: Target) => {
+    setViewingTarget(target);
+  }
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
+    setEditingTarget(null); 
     if (date) {
         const dateString = format(date, 'yyyy-MM-dd');
         const existingTarget = (allTargets || []).find(t => t.id === dateString);
         if (existingTarget) {
-            setIsEditing(true);
             setLocalDailyTarget(existingTarget.target);
             setSelectedGoalId(existingTarget.goalId || 'none');
         } else {
-            setIsEditing(false);
             setLocalDailyTarget('');
             setSelectedGoalId('none');
         }
     } else {
-        setIsEditing(false);
         setLocalDailyTarget('');
         setSelectedGoalId('none');
     }
@@ -187,7 +210,8 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   };
 
   const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
-  const buttonText = !selectedDate || !currentTargetExists ? 'Save Target' : 'Update Target';
+  const buttonText = editingTarget ? 'Update Target' : 'Save Target';
+  const isSelectedDateInPast = selectedDate && isPast(selectedDate) && !isToday(selectedDate);
 
 
   return (
@@ -240,12 +264,12 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                 value={localDailyTarget}
                 onChange={(e) => setLocalDailyTarget(e.target.value)}
                 className="text-base"
-                disabled={!selectedDate}
+                disabled={!selectedDate || isSelectedDateInPast}
                 />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="goal-select">Link to a Goal (Optional)</Label>
-                <Select value={selectedGoalId} onValueChange={setSelectedGoalId} disabled={!selectedDate}>
+                <Select value={selectedGoalId} onValueChange={setSelectedGoalId} disabled={!selectedDate || isSelectedDateInPast}>
                     <SelectTrigger id="goal-select" className="w-full md:w-1/3">
                         <SelectValue placeholder="Select a goal" />
                     </SelectTrigger>
@@ -260,9 +284,9 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                 </Select>
             </div>
         </div>
-        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget}>
+        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget || isSelectedDateInPast}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {buttonText}
+          {currentTargetExists ? 'Update Target' : 'Save Target'}
         </Button>
         <Separator />
          <div className="grid gap-4">
@@ -272,6 +296,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
               {(allTargets || []).length > 0 ? (
                 (allTargets || []).map((t) => {
                   const goalTitle = t.goalId ? getGoalTitle(t.goalId) : null;
+                  const isFromPast = isPast(t.date.toDate()) && !isToday(t.date.toDate());
                   return (
                     <div key={t.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
                       <div>
@@ -285,32 +310,119 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(t as Target)}>
-                          <Pencil className="h-4 w-4" />
-                          <span className="sr-only">Edit Target</span>
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                              <Trash2 className="h-4 w-4" />
-                              <span className="sr-only">Delete Target</span>
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete your daily target.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteTarget(t.id)}>
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                        {isFromPast ? (
+                           <Dialog open={viewingTarget?.id === t.id} onOpenChange={(isOpen) => !isOpen && setViewingTarget(null)}>
+                              <DialogTrigger asChild>
+                                  <Button variant="ghost" size="icon" onClick={() => handleView(t)}>
+                                      <Eye className="h-4 w-4" />
+                                      <span className="sr-only">View Target</span>
+                                  </Button>
+                              </DialogTrigger>
+                              {viewingTarget && viewingTarget.id === t.id && (
+                                  <DialogContent>
+                                      <DialogHeader>
+                                          <DialogTitle>Target for {format(viewingTarget.date.toDate(), 'PPP')}</DialogTitle>
+                                          <DialogDescription>
+                                              This target is from a past date and cannot be edited.
+                                          </DialogDescription>
+                                      </DialogHeader>
+                                      <div className="grid gap-4 py-4">
+                                          <div>
+                                              <Label className="font-semibold">Target:</Label>
+                                              <p className="text-sm text-muted-foreground mt-1 p-2 border rounded-md bg-muted min-h-[50px]">{viewingTarget.target}</p>
+                                          </div>
+                                          {viewingTarget.goalId && getGoalTitle(viewingTarget.goalId) && (
+                                            <div>
+                                                <Label className="font-semibold">Linked Goal:</Label>
+                                                <p className="text-sm text-muted-foreground mt-1">{getGoalTitle(viewingTarget.goalId)}</p>
+                                            </div>
+                                          )}
+                                      </div>
+                                      <DialogFooter>
+                                          <DialogClose asChild>
+                                            <Button>Close</Button>
+                                          </DialogClose>
+                                      </DialogFooter>
+                                  </DialogContent>
+                              )}
+                          </Dialog>
+                        ) : (
+                          <>
+                            <Dialog open={editingTarget?.id === t.id} onOpenChange={(isOpen) => !isOpen && setEditingTarget(null)}>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" onClick={() => handleEdit(t as Target)}>
+                                        <Pencil className="h-4 w-4" />
+                                        <span className="sr-only">Edit Target</span>
+                                    </Button>
+                                </DialogTrigger>
+                                {editingTarget && editingTarget.id === t.id && (
+                                <DialogContent>
+                                    <DialogHeader>
+                                    <DialogTitle>Edit Target</DialogTitle>
+                                    <DialogDescription>Update your target details.</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="edit-target-input">Target</Label>
+                                            <Input
+                                                id="edit-target-input"
+                                                value={editingTarget.target}
+                                                onChange={(e) => setEditingTarget({ ...editingTarget, target: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="edit-goal-select">Link to a Goal</Label>
+                                            <Select value={editingTarget.goalId} onValueChange={(value) => setEditingTarget({ ...editingTarget, goalId: value })}>
+                                                <SelectTrigger id="edit-goal-select">
+                                                    <SelectValue placeholder="Select a goal" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None</SelectItem>
+                                                    {(goals || []).map((goal) => (
+                                                        <SelectItem key={goal.id} value={goal.id}>
+                                                            {goal.title}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button variant="outline">Cancel</Button>
+                                    </DialogClose>
+                                    <Button onClick={handleUpdateTarget} disabled={isSaving}>
+                                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
+                                    </Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                                )}
+                            </Dialog>
+
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                  <Trash2 className="h-4 w-4" />
+                                  <span className="sr-only">Delete Target</span>
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete your daily target.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDeleteTarget(t.id)}>
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </>
+                        )}
                       </div>
                     </div>
                   );
@@ -325,3 +437,5 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     </Card>
   );
 }
+
+    
