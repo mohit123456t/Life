@@ -28,7 +28,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
     
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-      <Card>
+      <Card className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Targets</CardTitle>
           <Target className="h-4 w-4 text-muted-foreground" />
@@ -37,7 +37,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
           <div className="text-2xl font-bold">{total}</div>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="animate-fade-in" style={{ animationDelay: "0.2s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Completed</CardTitle>
           <CheckCircle className="h-4 w-4 text-muted-foreground" />
@@ -46,7 +46,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
           <div className="text-2xl font-bold">{completed}</div>
         </CardContent>
       </Card>
-       <Card>
+       <Card className="animate-fade-in" style={{ animationDelay: "0.3s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Not Done</CardTitle>
           <XCircle className="h-4 w-4 text-muted-foreground" />
@@ -55,7 +55,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
           <div className="text-2xl font-bold">{notDone}</div>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="animate-fade-in" style={{ animationDelay: "0.4s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Pending</CardTitle>
           <Circle className="h-4 w-4 text-muted-foreground" />
@@ -64,7 +64,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
           <div className="text-2xl font-bold">{pending}</div>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="animate-fade-in" style={{ animationDelay: "0.5s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
