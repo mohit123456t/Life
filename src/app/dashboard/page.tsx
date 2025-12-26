@@ -112,10 +112,10 @@ export default function DashboardPage() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div className="lg:col-span-3" id="progress-chart">
+            <div className="lg:col-span-2" id="progress-chart">
               <ProgressChart />
             </div>
-            <div className="lg:col-span-3" id="progress-analysis">
+            <div className="lg:col-span-1" id="progress-analysis">
               <ProgressAnalysis
                 dailyTarget={dailyTarget}
                 learningsLog={learningsLog}
