@@ -10,7 +10,7 @@ import { useFirestore, useUser, useCollection } from '@/firebase';
 import { doc, setDoc, Timestamp, deleteDoc, collection, query, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2 } from "lucide-react";
+import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal } from "lucide-react";
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState, useMemo } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
@@ -36,7 +36,7 @@ export type Target = {
   status: 'pending' | 'done' | 'not-done';
 };
 
-export type Goal = {
+export type GoalType = {
   id: string;
   title: string;
   status: 'in-progress' | 'achieved';
@@ -44,7 +44,7 @@ export type Goal = {
 
 type DailyTargetProps = {
   allTargets: Target[] | null;
-  goals: Goal[] | null;
+  goals: GoalType[] | null;
 };
 
 export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
@@ -102,7 +102,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     setDoc(docRef, {
       target: localDailyTarget,
       date: Timestamp.fromDate(selectedDate),
-      goalId: selectedGoalId === 'none' ? null : selectedGoalId,
+      goalId: selectedGoalId === 'none' ? '' : selectedGoalId,
       status: 'pending'
     }, { merge: true }).then(() => {
       toast({
@@ -161,6 +161,11 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     if (!date) return '';
     const dateObj = date instanceof Timestamp ? date.toDate() : date;
     return format(dateObj, 'PPP');
+  };
+
+  const getGoalTitle = (goalId: string) => {
+    const goal = (goals || []).find(g => g.id === goalId);
+    return goal?.title;
   };
 
   const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
@@ -247,42 +252,51 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
           <ScrollArea className="h-72">
             <div className="space-y-4 pr-4">
               {(allTargets || []).length > 0 ? (
-                (allTargets || []).map((t) => (
-                  <div key={t.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
-                    <div>
-                      <p className="font-semibold">{formatTargetDate(t.date)}</p>
-                      <p className="text-muted-foreground">{t.target}</p>
+                (allTargets || []).map((t) => {
+                  const goalTitle = t.goalId ? getGoalTitle(t.goalId) : null;
+                  return (
+                    <div key={t.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
+                      <div>
+                        <p className="font-semibold">{formatTargetDate(t.date)}</p>
+                        <p className="text-muted-foreground">{t.target}</p>
+                        {goalTitle && (
+                          <div className="flex items-center gap-1 text-xs text-primary mt-1">
+                            <Goal className="h-3 w-3" />
+                            <span>{goalTitle}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => handleEdit(t as Target)}>
+                          <Pencil className="h-4 w-4" />
+                          <span className="sr-only">Edit Target</span>
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Delete Target</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete your daily target.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDeleteTarget(t.id)}>
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleEdit(t as Target)}>
-                        <Pencil className="h-4 w-4" />
-                        <span className="sr-only">Edit Target</span>
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                           <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Delete Target</span>
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete your daily target.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteTarget(t.id)}>
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <p className="text-muted-foreground text-center">You haven't set any targets yet.</p>
               )}
@@ -293,5 +307,3 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     </Card>
   );
 }
-
-    
