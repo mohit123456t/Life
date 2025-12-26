@@ -29,7 +29,7 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, Timestamp } from 'firebase/firestore';
 
 export type Target = {
   id: string;
@@ -54,10 +54,14 @@ export default function DailyTargetPage() {
         const targetsData: Target[] = [];
         querySnapshot.forEach((doc) => {
           const data = doc.data();
+          let dateString = doc.id;
+          if (data.date instanceof Timestamp) {
+            dateString = data.date.toDate().toLocaleDateString();
+          }
           targetsData.push({
             id: doc.id,
             target: data.target,
-            date: data.date?.toDate()?.toLocaleDateString() || doc.id,
+            date: dateString,
           });
         });
         setAllTargets(targetsData);
