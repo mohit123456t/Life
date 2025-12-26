@@ -6,19 +6,10 @@ import { Button } from '../ui/button';
 import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, addDoc, doc, deleteDoc, updateDoc, serverTimestamp, query, orderBy, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { ClipboardList, Loader2, Plus, Trash2, CheckCircle } from "lucide-react";
+import { ClipboardList, Loader2, Plus, Trash2, Save } from "lucide-react";
 import { useMemo } from 'react';
 import { Input } from '../ui/input';
-import { formatDistanceToNow } from 'date-fns';
-
-function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
-  let timeout: NodeJS.Timeout;
-  return (...args: Parameters<F>): Promise<ReturnType<F>> =>
-    new Promise(resolve => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => resolve(func(...args)), waitFor);
-    });
-}
+import { format } from 'date-fns';
 
 type Note = {
   id: string;
@@ -26,7 +17,6 @@ type Note = {
   content: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
-  status?: 'saving' | 'saved' | null;
 };
 
 export function NotesSection() {
@@ -36,51 +26,48 @@ export function NotesSection() {
   
   const notesQuery = useMemo(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'notes'), orderBy('updatedAt', 'desc'));
+    return query(collection(firestore, 'users', user.uid, 'notes'), orderBy('createdAt', 'desc'));
   }, [user, firestore]);
   
   const { data: notes = [], loading } = useCollection<Omit<Note, 'id'>>(notesQuery);
   const [localNotes, setLocalNotes] = useState<Note[]>([]);
+  const [savingNotes, setSavingNotes] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (notes) {
-      const formattedNotes = notes.map(n => ({ ...n, status: null }));
-      setLocalNotes(formattedNotes);
+      setLocalNotes(notes);
     }
   }, [notes]);
 
-  const handleUpdateNote = (id: string, field: 'title' | 'content', value: string) => {
+  const handleNoteChange = (id: string, field: 'title' | 'content', value: string) => {
     setLocalNotes(prevNotes => 
       prevNotes.map(note => 
-        note.id === id ? { ...note, [field]: value, status: 'saving' } : note
+        note.id === id ? { ...note, [field]: value } : note
       )
     );
-    debouncedUpdateNote(id, { [field]: value });
   };
-
-  const updateNoteInFirestore = async (id: string, data: { title?: string; content?: string }) => {
+  
+  const handleSaveNote = async (id: string) => {
     if (!user) return;
+    const noteToSave = localNotes.find(note => note.id === id);
+    if (!noteToSave) return;
+
+    setSavingNotes(prev => ({ ...prev, [id]: true }));
     const docRef = doc(firestore, 'users', user.uid, 'notes', id);
     try {
-      await updateDoc(docRef, { ...data, updatedAt: serverTimestamp() });
-      setLocalNotes(prevNotes => 
-        prevNotes.map(note => 
-          note.id === id ? { ...note, status: 'saved' } : note
-        )
-      );
-      setTimeout(() => {
-         setLocalNotes(prevNotes => 
-          prevNotes.map(note => 
-            note.id === id ? { ...note, status: null } : note
-          )
-        );
-      }, 2000);
+      await updateDoc(docRef, { 
+        title: noteToSave.title,
+        content: noteToSave.content,
+        updatedAt: serverTimestamp() 
+      });
+      toast({ title: "Note Saved!", description: `"${noteToSave.title}" has been updated.` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error updating note", description: error.message });
+    } finally {
+      setSavingNotes(prev => ({ ...prev, [id]: false }));
     }
   };
 
-  const debouncedUpdateNote = useCallback(debounce(updateNoteInFirestore, 1000), [user, firestore]);
 
   const handleAddNewNote = async () => {
     if (!user) {
@@ -106,14 +93,14 @@ export function NotesSection() {
     try {
       await deleteDoc(docRef);
       toast({ title: "Note deleted" });
-    } catch (error: any) {
+    } catch (error: any) => {
       toast({ variant: "destructive", title: "Error deleting note", description: error.message });
     }
   };
   
   const formatTimestamp = (timestamp: Timestamp | null) => {
     if (!timestamp) return '...';
-    return formatDistanceToNow(timestamp.toDate(), { addSuffix: true });
+    return format(timestamp.toDate(), 'PPP');
   }
 
   return (
@@ -124,7 +111,7 @@ export function NotesSection() {
             <ClipboardList className="w-8 h-8 text-primary" />
             <div>
               <CardTitle className="font-headline">Notes Section</CardTitle>
-              <CardDescription>Create and manage multiple notes. Changes are auto-saved.</CardDescription>
+              <CardDescription>Create and manage multiple notes. Click save to store your changes.</CardDescription>
             </div>
           </div>
           <Button onClick={handleAddNewNote}>
@@ -154,7 +141,7 @@ export function NotesSection() {
                 <Input
                   placeholder="Note Title"
                   value={note.title}
-                  onChange={(e) => handleUpdateNote(note.id, 'title', e.target.value)}
+                  onChange={(e) => handleNoteChange(note.id, 'title', e.target.value)}
                   className="w-full h-full resize-none border-none focus-visible:ring-0 text-lg font-bold"
                 />
             </CardHeader>
@@ -162,22 +149,22 @@ export function NotesSection() {
                <Textarea
                   placeholder="Start typing your note..."
                   value={note.content}
-                  onChange={(e) => handleUpdateNote(note.id, 'content', e.target.value)}
+                  onChange={(e) => handleNoteChange(note.id, 'content', e.target.value)}
                   className="w-full h-full resize-none border-none focus-visible:ring-0 min-h-[150px]"
                 />
             </CardContent>
             <CardFooter className="flex items-center justify-between p-2 border-t text-xs text-muted-foreground">
+              <span className="pl-2">{formatTimestamp(note.createdAt)}</span>
               <div className="flex items-center gap-2">
-                {note.status === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /><span>Saving...</span></>}
-                {note.status === 'saved' && <><CheckCircle className="h-3 w-3 text-green-500" /><span>Saved!</span></>}
-                {note.status !== 'saving' && note.status !== 'saved' && note.updatedAt && (
-                   <span>{formatTimestamp(note.updatedAt)}</span>
-                )}
+                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleSaveNote(note.id)} disabled={savingNotes[note.id]}>
+                    {savingNotes[note.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    <span className="sr-only">Save note</span>
+                 </Button>
+                 <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleDeleteNote(note.id)}>
+                   <Trash2 className="h-4 w-4" />
+                   <span className="sr-only">Delete note</span>
+                 </Button>
               </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDeleteNote(note.id)}>
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Delete note</span>
-              </Button>
             </CardFooter>
           </Card>
         ))}
