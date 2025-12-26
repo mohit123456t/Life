@@ -56,7 +56,7 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
     try {
       await updateDoc(docRef, { status });
       toast({ title: "Goal status updated!" });
-    } catch (error: any) => {
+    } catch (error: any) {
       toast({ variant: "destructive", title: "Error updating status", description: error.message });
     }
   };
@@ -65,7 +65,6 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
     if (target.status === 'done') {
       return 'done';
     }
-    // If date is in the past and not today, and status is pending, it's 'not-done'
     if (isPast(target.date.toDate()) && !isToday(target.date.toDate()) && target.status === 'pending') {
       return 'not-done';
     }
