@@ -50,7 +50,7 @@ type DailyTargetProps = {
 export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const [localDailyTarget, setLocalDailyTarget] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
-  const [selectedGoalId, setSelectedGoalId] = useState<string>('');
+  const [selectedGoalId, setSelectedGoalId] = useState<string>('none');
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
@@ -62,7 +62,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = (allTargets || []).find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
-      setSelectedGoalId(existingTarget?.goalId || '');
+      setSelectedGoalId(existingTarget?.goalId || 'none');
     }
   }, [selectedDate, allTargets, isEditing]);
 
@@ -109,7 +109,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
       });
       setLocalDailyTarget(''); 
       setSelectedDate(undefined);
-      setSelectedGoalId('');
+      setSelectedGoalId('none');
       setIsEditing(false);
     }).catch((error: any) => {
        toast({
@@ -143,7 +143,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const handleAddNew = () => {
     setSelectedDate(new Date());
     setLocalDailyTarget('');
-    setSelectedGoalId('');
+    setSelectedGoalId('none');
     setIsEditing(false); // Ensure we are in "add new" mode
   };
   
@@ -151,25 +151,27 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     setIsEditing(true);
     setSelectedDate(target.date.toDate());
     setLocalDailyTarget(target.target);
-    setSelectedGoalId(target.goalId || '');
+    setSelectedGoalId(target.goalId || 'none');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
     if (date) {
         const dateString = format(date, 'yyyy-MM-dd');
-        const targetExists = (allTargets || []).some(t => t.id === dateString);
-        if (targetExists) {
+        const existingTarget = (allTargets || []).find(t => t.id === dateString);
+        if (existingTarget) {
             setIsEditing(true);
+            setLocalDailyTarget(existingTarget.target);
+            setSelectedGoalId(existingTarget.goalId || 'none');
         } else {
             setIsEditing(false);
             setLocalDailyTarget('');
-            setSelectedGoalId('');
+            setSelectedGoalId('none');
         }
     } else {
         setIsEditing(false);
         setLocalDailyTarget('');
-        setSelectedGoalId('');
+        setSelectedGoalId('none');
     }
   }
 
@@ -204,61 +206,61 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
         </Button>
       </CardHeader>
       <CardContent className="grid gap-6">
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="grid gap-2 content-start">
-              <Label htmlFor="date">Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={"outline"}
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !selectedDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={handleDateSelect}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="daily-target-input">What's your main goal for the day?</Label>
-            <Input
-              id="daily-target-input"
-              placeholder="e.g., Learn about Next.js Server Components"
-              value={localDailyTarget}
-              onChange={(e) => setLocalDailyTarget(e.target.value)}
-              className="text-base"
-              disabled={!selectedDate}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="goal-select">Link to a Goal (Optional)</Label>
-             <Select value={selectedGoalId} onValueChange={setSelectedGoalId} disabled={!selectedDate}>
-                <SelectTrigger id="goal-select">
-                    <SelectValue placeholder="Select a goal" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {(goals || []).map((goal) => (
-                        <SelectItem key={goal.id} value={goal.id}>
-                            {goal.title}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-          </div>
+        <div className="space-y-4">
+            <div className="grid gap-2">
+                <Label htmlFor="date">Date</Label>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                        "w-full md:w-1/3 justify-start text-left font-normal",
+                        !selectedDate && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={handleDateSelect}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="daily-target-input">What's your main goal for the day?</Label>
+                <Input
+                id="daily-target-input"
+                placeholder="e.g., Learn about Next.js Server Components"
+                value={localDailyTarget}
+                onChange={(e) => setLocalDailyTarget(e.target.value)}
+                className="text-base"
+                disabled={!selectedDate}
+                />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="goal-select">Link to a Goal (Optional)</Label>
+                <Select value={selectedGoalId} onValueChange={setSelectedGoalId} disabled={!selectedDate}>
+                    <SelectTrigger id="goal-select" className="w-full md:w-1/3">
+                        <SelectValue placeholder="Select a goal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {(goals || []).map((goal) => (
+                            <SelectItem key={goal.id} value={goal.id}>
+                                {goal.title}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
         </div>
-        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget} className="w-full md:w-auto">
+        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {buttonText}
         </Button>
