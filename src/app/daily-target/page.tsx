@@ -29,12 +29,12 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 
 export type Target = {
   id: string;
   target: string;
-  date: string;
+  date: Timestamp;
 };
 
 export default function DailyTargetPage() {
@@ -47,7 +47,7 @@ export default function DailyTargetPage() {
     return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
   }, [user, firestore]);
   
-  const { data: allTargets = [] } = useCollection(targetsQuery);
+  const { data: allTargets = [] } = useCollection<Omit<Target, 'id'>>(targetsQuery);
 
   return (
     <SidebarProvider>
@@ -118,12 +118,17 @@ export default function DailyTargetPage() {
       </Sidebar>
       <SidebarInset>
          <header className="flex items-center gap-4 bg-background p-2 border-b">
-          <SidebarTrigger />
+          <div className="md:hidden">
+            <SidebarTrigger />
+          </div>
           <h1 className="text-lg font-semibold md:hidden">Daily Target</h1>
+          <div className="hidden md:block">
+              <SidebarTrigger />
+          </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 
-              allTargets={allTargets}
+              allTargets={allTargets as Target[] | null}
             />
         </main>
       </SidebarInset>

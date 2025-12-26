@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
@@ -19,7 +19,7 @@ import { Separator } from '../ui/separator';
 export type Target = {
   id: string;
   target: string;
-  date: string;
+  date: Timestamp;
 };
 
 type DailyTargetProps = {
@@ -105,6 +105,11 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     setSelectedDate(date);
   }
 
+  const formatTargetDate = (date: Timestamp) => {
+    if (!date) return '';
+    return format(date.toDate(), 'PPP');
+  };
+
   const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
   const buttonText = !selectedDate || !currentTargetExists ? 'Save Target' : 'Update Target';
 
@@ -175,7 +180,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
               {(allTargets || []).length > 0 ? (
                 (allTargets || []).map((t) => (
                   <div key={t.id} className="p-3 rounded-md border bg-card">
-                    <p className="font-semibold">{t.date}</p>
+                    <p className="font-semibold">{formatTargetDate(t.date)}</p>
                     <p className="text-muted-foreground">{t.target}</p>
                   </div>
                 ))
