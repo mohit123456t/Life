@@ -14,6 +14,7 @@ import {
   SidebarFooter,
   SidebarInset,
   SidebarRail,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import {
   BookOpen,
@@ -93,12 +94,16 @@ export default function GoalsPage() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="flex-row items-center justify-between p-2 group-data-[state=collapsed]:hidden">
+        <SidebarFooter>
           <ThemeToggle />
           <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
+        <header className="flex items-center gap-4 border-b bg-background p-2 md:hidden">
+          <SidebarTrigger />
+          <h1 className="text-lg font-semibold">Goals</h1>
+        </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <Goals />
         </main>
