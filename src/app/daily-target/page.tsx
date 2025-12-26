@@ -53,8 +53,7 @@ export default function DailyTargetPage() {
 
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarRail />
+      <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
@@ -120,9 +119,10 @@ export default function DailyTargetPage() {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <div className="p-2 flex items-center gap-4">
-            <h1 className="text-lg font-semibold">Daily Target</h1>
-        </div>
+        <header className="p-2 flex items-center gap-4 border-b">
+          <SidebarTrigger className="md:hidden"/>
+          <h1 className="text-lg font-semibold">Daily Target</h1>
+        </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 
               allTargets={allTargets as Target[]}
