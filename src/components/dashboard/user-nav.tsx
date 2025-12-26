@@ -21,12 +21,14 @@ import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useSidebar } from '../ui/sidebar';
 
 export function UserNav() {
   const user = useUser();
   const auth = useAuth();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+  const { state: sidebarState } = useSidebar();
 
   useEffect(() => {
     setIsClient(true);
@@ -60,10 +62,51 @@ export function UserNav() {
     );
   }
 
+  if (sidebarState === 'collapsed') {
+     return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Avatar className="h-9 w-9 cursor-pointer">
+                    <AvatarImage
+                        src={user.photoURL ?? ''}
+                        alt={user.displayName ?? ''}
+                    />
+                    <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                    {user.displayName}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                    {user.email}
+                    </p>
+                </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem onClick={() => router.push('/goals')}>
+                        Goals
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push('/dashboard')}>
+                        Dashboard
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                Log out
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+     )
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+        <Button variant="ghost" className="w-full justify-start gap-2 p-2 h-auto">
           <Avatar className="h-9 w-9">
             <AvatarImage
               src={user.photoURL ?? ''}
@@ -71,6 +114,14 @@ export function UserNav() {
             />
             <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
           </Avatar>
+           <div className="flex flex-col items-start">
+            <p className="text-sm font-medium leading-none">
+              {user.displayName}
+            </p>
+            <p className="text-xs leading-none text-muted-foreground">
+              {user.email}
+            </p>
+          </div>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -101,3 +152,5 @@ export function UserNav() {
     </DropdownMenu>
   );
 }
+
+    

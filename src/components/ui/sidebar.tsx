@@ -269,8 +269,8 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar, isMobile } = useSidebar()
-
+  const { toggleSidebar, isMobile, state } = useSidebar()
+  
   if(isMobile) {
     return (
       <Button
@@ -297,7 +297,11 @@ const SidebarTrigger = React.forwardRef<
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn("h-7 w-7", className)}
+      className={cn(
+        "h-7 w-7",
+        state === "collapsed" && "group-data-[collapsible=icon]:rotate-180",
+        className
+        )}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -410,7 +414,7 @@ const SidebarFooter = React.forwardRef<
       data-sidebar="footer"
       className={cn(
         "flex flex-col gap-2 p-2 mt-auto",
-        "group-data-[state=collapsed]:hidden",
+        "group-data-[state=collapsed]:items-center",
         className
       )}
       {...props}
@@ -801,3 +805,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
