@@ -51,6 +51,19 @@ export type GoalType = {
   createdAt: Timestamp;
 };
 
+const getTargetEffectiveStatus = (target: Omit<Target, 'id'>): 'done' | 'not-done' | 'pending' => {
+    if (target.status === 'done') {
+      return 'done';
+    }
+    if (isPast(target.date.toDate()) && !isToday(target.date.toDate()) && target.status === 'pending') {
+      return 'not-done';
+    }
+    if (target.status === 'not-done') {
+        return 'not-done';
+    }
+    return 'pending';
+};
+
 
 export default function DashboardPage() {
   const pathname = usePathname();
@@ -85,15 +98,14 @@ export default function DashboardPage() {
     let notDone = 0;
 
     targets.forEach(t => {
-      if (t.status === 'done') {
-        completed++;
-      } else if (isPast(t.date.toDate()) && !isToday(t.date.toDate()) && t.status === 'pending') {
-        notDone++;
-      } else if (t.status === 'pending') {
-        pending++;
-      } else { // This case is for 'not-done' which is now implicitly calculated
-        notDone++;
-      }
+        const effectiveStatus = getTargetEffectiveStatus(t);
+        if (effectiveStatus === 'done') {
+            completed++;
+        } else if (effectiveStatus === 'not-done') {
+            notDone++;
+        } else {
+            pending++;
+        }
     });
 
     const relevantTargets = completed + notDone;
@@ -108,11 +120,9 @@ export default function DashboardPage() {
       const formattedDate = format(date, 'yyyy-MM-dd');
       const dayTargets = (targets || []).filter(t => format(t.date.toDate(), 'yyyy-MM-dd') === formattedDate);
       
-      const completed = dayTargets.filter(t => t.status === 'done').length;
+      const completed = dayTargets.filter(t => getTargetEffectiveStatus(t) === 'done').length;
       
-      const notDone = dayTargets.filter(t => 
-        t.status === 'pending' && isPast(t.date.toDate()) && !isToday(t.date.toDate())
-      ).length;
+      const notDone = dayTargets.filter(t => getTargetEffectiveStatus(t) === 'not-done').length;
 
       return {
         date: format(date, 'MMM d'),
