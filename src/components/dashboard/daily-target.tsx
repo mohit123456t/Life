@@ -6,13 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
+import { useFirestore, useUser, useCollection } from '@/firebase';
+import { doc, setDoc, Timestamp, deleteDoc, collection, query, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2 } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import {
@@ -26,21 +26,30 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type Target = {
   id: string;
   target: string;
   date: Timestamp;
+  goalId?: string;
+};
+
+export type Goal = {
+  id: string;
+  title: string;
+  status: 'in-progress' | 'achieved';
 };
 
 type DailyTargetProps = {
   allTargets: Target[] | null;
+  goals: Goal[] | null;
 };
 
-export function DailyTarget({ allTargets }: DailyTargetProps) {
+export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const [localDailyTarget, setLocalDailyTarget] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedGoalId, setSelectedGoalId] = useState<string>('');
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
@@ -51,8 +60,10 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = (allTargets || []).find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
+      setSelectedGoalId(existingTarget?.goalId || '');
     } else {
       setLocalDailyTarget('');
+      setSelectedGoalId('');
     }
   }, [selectedDate, allTargets]);
 
@@ -89,7 +100,9 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     
     setDoc(docRef, {
       target: localDailyTarget,
-      date: selectedDate,
+      date: Timestamp.fromDate(selectedDate),
+      goalId: selectedGoalId || null,
+      status: 'pending'
     }, { merge: true }).then(() => {
       toast({
           title: "Target Saved",
@@ -97,6 +110,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
       });
       setLocalDailyTarget(''); 
       setSelectedDate(undefined);
+      setSelectedGoalId('');
     }).catch((error: any) => {
        toast({
             variant: "destructive",
@@ -129,11 +143,13 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
   const handleAddNew = () => {
     setSelectedDate(new Date());
     setLocalDailyTarget('');
+    setSelectedGoalId('');
   };
   
   const handleEdit = (target: Target) => {
     setSelectedDate(target.date.toDate());
     setLocalDailyTarget(target.target);
+    setSelectedGoalId(target.goalId || '');
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -166,7 +182,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
         </Button>
       </CardHeader>
       <CardContent className="grid gap-6">
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-3 gap-6">
           <div className="grid gap-2 content-start">
               <Label htmlFor="date">Date</Label>
               <Popover>
@@ -202,6 +218,22 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
               className="text-base"
               disabled={!selectedDate}
             />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="goal-select">Link to a Goal (Optional)</Label>
+             <Select value={selectedGoalId} onValueChange={setSelectedGoalId} disabled={!selectedDate}>
+                <SelectTrigger id="goal-select">
+                    <SelectValue placeholder="Select a goal" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="">None</SelectItem>
+                    {(goals || []).map((goal) => (
+                        <SelectItem key={goal.id} value={goal.id}>
+                            {goal.title}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
           </div>
         </div>
         <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !localDailyTarget} className="w-full md:w-auto">
@@ -260,3 +292,5 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     </Card>
   );
 }
+
+    

@@ -29,7 +29,8 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, orderBy, Timestamp, where } from 'firebase/firestore';
+import { SheetTitle } from '@/components/ui/sheet';
 
 export type Target = {
   id: string;
@@ -38,6 +39,15 @@ export type Target = {
   goalId: string;
   status: 'pending' | 'done' | 'not-done';
 };
+
+export type GoalType = {
+  id: string;
+  title: string;
+  description: string;
+  status: 'in-progress' | 'achieved';
+  createdAt: Timestamp;
+};
+
 
 export default function DailyTargetPage() {
   const pathname = usePathname();
@@ -51,9 +61,22 @@ export default function DailyTargetPage() {
   
   const { data: allTargets } = useCollection<Omit<Target, 'id'>>(targetsQuery);
 
+  const goalsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'goals'),
+      where('status', '==', 'in-progress'),
+      orderBy('createdAt', 'desc')
+    );
+  }, [user, firestore]);
+
+  const { data: goals } = useCollection<Omit<GoalType, 'id'>>(goalsQuery);
+
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
+        <SheetTitle className="sr-only">Sidebar Menu</SheetTitle>
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
@@ -113,21 +136,24 @@ export default function DailyTargetPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <SidebarTrigger/>
           <ThemeToggle />
           <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Daily Target</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 
               allTargets={allTargets as Target[]}
+              goals={goals as GoalType[]}
             />
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
