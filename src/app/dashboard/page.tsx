@@ -32,7 +32,6 @@ import { ProgressSummary } from '@/components/dashboard/progress-summary';
 import { useMemo } from 'react';
 import { subDays, format } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
-import { PendingTargets } from '@/components/dashboard/pending-targets';
 
 
 export type Target = {
@@ -185,10 +184,7 @@ export default function DashboardPage() {
              successRate={progressData.successRate}
              loading={targetsLoading}
           />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ProgressChart data={chartData} loading={targetsLoading} />
-            <PendingTargets targets={targets as Target[]} goals={goals as GoalType[]} loading={targetsLoading || goalsLoading} />
-          </div>
+          <ProgressChart data={chartData} loading={targetsLoading} />
         </main>
       </SidebarInset>
     </SidebarProvider>
