@@ -23,7 +23,7 @@ export type Target = {
 };
 
 type DailyTargetProps = {
-  allTargets: Target[];
+  allTargets: Target[] | null;
 };
 
 export function DailyTarget({ allTargets }: DailyTargetProps) {
@@ -37,7 +37,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
   useEffect(() => {
     if (selectedDate) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const existingTarget = allTargets.find(t => t.id === dateString);
+      const existingTarget = allTargets?.find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
     } else {
       setLocalDailyTarget('');
@@ -105,7 +105,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
     setSelectedDate(date);
   }
 
-  const currentTargetExists = allTargets.some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
+  const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
   const buttonText = !selectedDate || !currentTargetExists ? 'Save Target' : 'Update Target';
 
 
@@ -172,8 +172,8 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
           <h3 className="font-headline text-lg">Your Targets</h3>
           <ScrollArea className="h-72">
             <div className="space-y-4 pr-4">
-              {allTargets.length > 0 ? (
-                allTargets.map((t) => (
+              {(allTargets || []).length > 0 ? (
+                (allTargets || []).map((t) => (
                   <div key={t.id} className="p-3 rounded-md border bg-card">
                     <p className="font-semibold">{t.date}</p>
                     <p className="text-muted-foreground">{t.target}</p>
