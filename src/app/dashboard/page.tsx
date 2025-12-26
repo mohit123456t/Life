@@ -1,6 +1,7 @@
 
 "use client";
 
+import React, { useMemo } from 'react';
 import {
   Sidebar,
   SidebarContent,
@@ -26,12 +27,41 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, Timestamp } from 'firebase/firestore';
+import { ProgressSummary } from '@/components/dashboard/progress-summary';
 
+export type Target = {
+  id: string;
+  target: string;
+  date: Timestamp;
+  goalId: string;
+  status: 'pending' | 'done' | 'not-done';
+};
 
 export default function DashboardPage() {
   const pathname = usePathname();
+  const firestore = useFirestore();
+  const user = useUser();
+
+  const targetsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'dailyTargets'));
+  }, [user, firestore]);
+
+  const { data: targets, loading: targetsLoading } = useCollection<Omit<Target, 'id'>>(targetsQuery);
+
+  const progressData = useMemo(() => {
+    if (!targets) return { total: 0, completed: 0, pending: 0, successRate: 0 };
+
+    const total = targets.length;
+    const completed = targets.filter(t => t.status === 'done').length;
+    const pending = targets.filter(t => t.status === 'pending').length;
+    const relevantTargets = targets.filter(t => t.status === 'done' || t.status === 'not-done').length;
+    const successRate = relevantTargets > 0 ? Math.round((completed / relevantTargets) * 100) : 0;
+    
+    return { total, completed, pending, successRate };
+  }, [targets]);
   
   return (
     <SidebarProvider>
@@ -95,10 +125,7 @@ export default function DashboardPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="shrink-0" />
             <ThemeToggle />
-          </div>
           <UserNav />
         </SidebarFooter>
       </Sidebar>
@@ -108,14 +135,13 @@ export default function DashboardPage() {
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
-          <Card>
-            <CardHeader>
-                <CardTitle>Welcome to your Progress Tracker!</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p>Use the sidebar to navigate and start tracking your goals and daily targets.</p>
-            </CardContent>
-          </Card>
+          <ProgressSummary 
+             total={progressData.total}
+             completed={progressData.completed}
+             pending={progressData.pending}
+             successRate={progressData.successRate}
+             loading={targetsLoading}
+          />
         </main>
       </SidebarInset>
     </SidebarProvider>
