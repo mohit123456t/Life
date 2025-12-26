@@ -33,7 +33,8 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { format } from 'date-fns';
 
 export default function LearningsLogPage() {
-  const [learningsLog, setLearningsLog] = useState('');
+  const [dailyActivities, setDailyActivities] = useState('');
+  const [newLearnings, setNewLearnings] = useState('');
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
@@ -45,9 +46,12 @@ export default function LearningsLogPage() {
       
       const unsubscribe = onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
-          setLearningsLog(docSnap.data().log);
+          const data = docSnap.data();
+          setDailyActivities(data.dailyActivities || '');
+          setNewLearnings(data.newLearnings || '');
         } else {
-          setLearningsLog('');
+          setDailyActivities('');
+          setNewLearnings('');
         }
       }, (error) => {
         console.error("Error fetching today's learning log:", error);
@@ -130,7 +134,12 @@ export default function LearningsLogPage() {
           <h1 className="text-lg font-semibold">Learnings Log</h1>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <LearningsLog learningsLog={learningsLog} setLearningsLog={setLearningsLog} />
+            <LearningsLog 
+              dailyActivities={dailyActivities}
+              setDailyActivities={setDailyActivities}
+              newLearnings={newLearnings}
+              setNewLearnings={setNewLearnings}
+            />
         </main>
       </SidebarInset>
     </SidebarProvider>

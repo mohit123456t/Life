@@ -12,11 +12,13 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 
 type LearningsLogProps = {
-  learningsLog: string;
-  setLearningsLog: Dispatch<SetStateAction<string>>;
+  dailyActivities: string;
+  setDailyActivities: Dispatch<SetStateAction<string>>;
+  newLearnings: string;
+  setNewLearnings: Dispatch<SetStateAction<string>>;
 };
 
-export function LearningsLog({ learningsLog, setLearningsLog }: LearningsLogProps) {
+export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings, setNewLearnings }: LearningsLogProps) {
   const [isLoading, setIsLoading] = useState(false);
   const firestore = useFirestore();
   const user = useUser();
@@ -31,7 +33,11 @@ export function LearningsLog({ learningsLog, setLearningsLog }: LearningsLogProp
     const dateString = format(new Date(), 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
     try {
-      await setDoc(docRef, { log: learningsLog, date: new Date() }, { merge: true });
+      await setDoc(docRef, { 
+        dailyActivities,
+        newLearnings,
+        date: new Date() 
+      }, { merge: true });
       toast({ title: "Learnings log saved!" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error saving log", description: error.message });
@@ -46,18 +52,28 @@ export function LearningsLog({ learningsLog, setLearningsLog }: LearningsLogProp
         <BookOpen className="w-8 h-8 text-primary" />
         <div>
           <CardTitle className="font-headline">Learnings Log for Today</CardTitle>
-          <CardDescription>Log new learnings and insights gained today. This will be used by the AI for analysis.</CardDescription>
+          <CardDescription>Log your daily activities and new insights. This will be used by the AI for analysis.</CardDescription>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-6">
         <div className="grid gap-2">
-          <Label htmlFor="learnings-log-textarea">What did you learn today?</Label>
+          <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
           <Textarea
-            id="learnings-log-textarea"
-            placeholder="e.g., Server Components can fetch data on the server..."
-            className="min-h-[200px]"
-            value={learningsLog}
-            onChange={(e) => setLearningsLog(e.target.value)}
+            id="daily-activities-textarea"
+            placeholder="e.g., Attended a meeting, worked on a project, read a book..."
+            className="min-h-[150px]"
+            value={dailyActivities}
+            onChange={(e) => setDailyActivities(e.target.value)}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="new-learnings-textarea">What are 5 new things you learned today?</Label>
+          <Textarea
+            id="new-learnings-textarea"
+            placeholder="e.g., 1. Server Components can fetch data on the server..."
+            className="min-h-[150px]"
+            value={newLearnings}
+            onChange={(e) => setNewLearnings(e.target.value)}
           />
         </div>
       </CardContent>

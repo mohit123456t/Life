@@ -83,12 +83,16 @@
     },
     "learning": {
       "title": "Learning Log",
-      "description": "A log of learnings for a specific day.",
+      "description": "A log of learnings and activities for a specific day.",
       "type": "object",
       "properties": {
-        "log": {
+        "dailyActivities": {
           "type": "string",
-          "description": "The content of the learning log."
+          "description": "A log of what the user did throughout the day."
+        },
+        "newLearnings": {
+          "type": "string",
+          "description": "A log of at least 5 new things the user learned."
         },
         "date": {
           "type": "string",
@@ -97,7 +101,6 @@
         }
       },
       "required": [
-        "log",
         "date"
       ]
     },
