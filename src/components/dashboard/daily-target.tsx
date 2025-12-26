@@ -1,3 +1,4 @@
+
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -38,13 +39,18 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const [isAddingNew, setIsAddingNew] = useState(false);
 
   useEffect(() => {
-    if (isAddingNew || !selectedDate) return;
-    const dateString = format(selectedDate, 'yyyy-MM-dd');
-    const existingTarget = allTargets.find(t => t.id === dateString);
-    setDailyTarget(existingTarget?.target || '');
+    if (isAddingNew) return;
+    if (selectedDate) {
+      const dateString = format(selectedDate, 'yyyy-MM-dd');
+      const existingTarget = allTargets.find(t => t.id === dateString);
+      setDailyTarget(existingTarget?.target || '');
+    } else {
+      setDailyTarget('');
+    }
   }, [selectedDate, allTargets, isAddingNew, setDailyTarget]);
 
-  const handleSaveTarget = () => {
+
+  const handleSaveTarget = async () => {
     if (!user) {
       toast({
         variant: "destructive",
@@ -74,28 +80,30 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
     const dateString = format(selectedDate, 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
     
-    // Optimistic update
-    setDoc(docRef, {
-      target: dailyTarget,
-      date: serverTimestamp(),
-    }, { merge: true }).then(() => {
-        toast({
-            title: "Target Saved",
-            description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
-        });
-    }).catch((error: any) => {
+    try {
+      await setDoc(docRef, {
+        target: dailyTarget,
+        date: serverTimestamp(),
+      }, { merge: true });
+
+      toast({
+          title: "Target Saved",
+          description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
+      });
+      
+      setIsAddingNew(false);
+      setDailyTarget(''); 
+      setSelectedDate(undefined);
+
+    } catch (error: any) {
         toast({
             variant: "destructive",
             title: "Error saving target",
             description: error.message,
         });
-    }).finally(() => {
+    } finally {
         setIsLoading(false);
-    });
-
-    setIsAddingNew(false);
-    setDailyTarget(''); // Clear input after saving
-    setSelectedDate(undefined);
+    }
   };
   
   const handleAddNew = () => {
@@ -162,10 +170,11 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
               value={dailyTarget}
               onChange={(e) => setDailyTarget(e.target.value)}
               className="text-base"
+              disabled={!selectedDate}
             />
           </div>
         </div>
-        <Button onClick={handleSaveTarget} disabled={isLoading} className="w-full md:w-auto">
+        <Button onClick={handleSaveTarget} disabled={isLoading || !selectedDate || !dailyTarget} className="w-full md:w-auto">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {buttonText}
         </Button>
