@@ -55,18 +55,16 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   
   useEffect(() => {
-    if (selectedDate) {
+    if (selectedDate && isEditing) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = (allTargets || []).find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
       setSelectedGoalId(existingTarget?.goalId || '');
-    } else {
-      setLocalDailyTarget('');
-      setSelectedGoalId('');
     }
-  }, [selectedDate, allTargets]);
+  }, [selectedDate, allTargets, isEditing]);
 
 
   const handleSaveTarget = async () => {
@@ -112,6 +110,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
       setLocalDailyTarget(''); 
       setSelectedDate(undefined);
       setSelectedGoalId('');
+      setIsEditing(false);
     }).catch((error: any) => {
        toast({
             variant: "destructive",
@@ -145,9 +144,11 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     setSelectedDate(new Date());
     setLocalDailyTarget('');
     setSelectedGoalId('');
+    setIsEditing(false); // Ensure we are in "add new" mode
   };
   
   const handleEdit = (target: Target) => {
+    setIsEditing(true);
     setSelectedDate(target.date.toDate());
     setLocalDailyTarget(target.target);
     setSelectedGoalId(target.goalId || '');
@@ -155,6 +156,21 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
+    if (date) {
+        const dateString = format(date, 'yyyy-MM-dd');
+        const targetExists = (allTargets || []).some(t => t.id === dateString);
+        if (targetExists) {
+            setIsEditing(true);
+        } else {
+            setIsEditing(false);
+            setLocalDailyTarget('');
+            setSelectedGoalId('');
+        }
+    } else {
+        setIsEditing(false);
+        setLocalDailyTarget('');
+        setSelectedGoalId('');
+    }
   }
 
   const formatTargetDate = (date: Timestamp | Date) => {
