@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Goal as GoalIcon, Plus, Trash2, Edit, Loader2, Save, CalendarIcon, CalendarDays } from "lucide-react";
+import { Goal as GoalIcon, Plus, Trash2, Edit, Loader2, Save, CalendarDays } from "lucide-react";
 import { useFirestore, useUser, useCollection } from '@/firebase';
 import { collection, addDoc, serverTimestamp, query, orderBy, Timestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -30,10 +30,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
-import { Calendar } from '../ui/calendar';
-import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { format, addDays, differenceInDays } from 'date-fns';
 import { Label } from '../ui/label';
 
 type Goal = {
@@ -53,9 +50,10 @@ export function Goals() {
   
   const [newGoalTitle, setNewGoalTitle] = useState('');
   const [newGoalDescription, setNewGoalDescription] = useState('');
-  const [newGoalTargetDate, setNewGoalTargetDate] = useState<Date | undefined>();
+  const [newGoalDays, setNewGoalDays] = useState<number | ''>('');
 
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [editingGoalDays, setEditingGoalDays] = useState<number | ''>('');
 
   const goalsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -67,7 +65,7 @@ export function Goals() {
   const resetAddForm = () => {
     setNewGoalTitle('');
     setNewGoalDescription('');
-    setNewGoalTargetDate(undefined);
+    setNewGoalDays('');
   };
   
   const handleAddNewGoal = async () => {
@@ -79,18 +77,20 @@ export function Goals() {
       toast({ variant: "destructive", title: "Title is required" });
       return;
     }
-     if (!newGoalTargetDate) {
-      toast({ variant: "destructive", title: "Target date is required" });
+     if (newGoalDays === '' || newGoalDays <= 0) {
+      toast({ variant: "destructive", title: "Number of days is required" });
       return;
     }
     setIsSaving(true);
+    const targetDate = addDays(new Date(), Number(newGoalDays));
+
     try {
       await addDoc(collection(firestore, 'users', user.uid, 'goals'), {
         title: newGoalTitle,
         description: newGoalDescription,
         status: 'in-progress',
         createdAt: serverTimestamp(),
-        targetDate: Timestamp.fromDate(newGoalTargetDate),
+        targetDate: Timestamp.fromDate(targetDate),
       });
       toast({ title: "New goal added!" });
       resetAddForm();
@@ -103,17 +103,19 @@ export function Goals() {
 
   const handleUpdateGoal = async () => {
     if (!user || !editingGoal) return;
-    if (!editingGoal.targetDate) {
-       toast({ variant: "destructive", title: "Target date is required" });
+    if (editingGoalDays === '' || editingGoalDays <= 0) {
+       toast({ variant: "destructive", title: "Number of days is required" });
        return;
     }
     setIsSaving(true);
     const docRef = doc(firestore, 'users', user.uid, 'goals', editingGoal.id);
+    const newTargetDate = addDays(new Date(), Number(editingGoalDays));
+
     try {
       await updateDoc(docRef, {
         title: editingGoal.title,
         description: editingGoal.description,
-        targetDate: editingGoal.targetDate,
+        targetDate: Timestamp.fromDate(newTargetDate),
       });
       toast({ title: "Goal updated!" });
       setEditingGoal(null);
@@ -139,6 +141,12 @@ export function Goals() {
   
   const openEditDialog = (goal: Goal) => {
     setEditingGoal({ ...goal });
+    if (goal.targetDate) {
+      const days = differenceInDays(goal.targetDate.toDate(), new Date());
+      setEditingGoalDays(days > 0 ? days : 0);
+    } else {
+      setEditingGoalDays('');
+    }
   };
 
   return (
@@ -163,7 +171,7 @@ export function Goals() {
                 <DialogHeader>
                   <DialogTitle>Add a New Goal</DialogTitle>
                   <DialogDescription>
-                    What's the next big thing you want to achieve? Set a target date to stay on track.
+                    What's the next big thing you want to achieve? Set a number of days to stay on track.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -186,27 +194,15 @@ export function Goals() {
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="target-date">Target Date</Label>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                        <Button
-                            id="target-date"
-                            variant={"outline"}
-                            className={cn("w-full justify-start text-left font-normal",!newGoalTargetDate && "text-muted-foreground")}
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {newGoalTargetDate ? format(newGoalTargetDate, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                        <Calendar
-                            mode="single"
-                            selected={newGoalTargetDate}
-                            onSelect={setNewGoalTargetDate}
-                            initialFocus
-                        />
-                        </PopoverContent>
-                    </Popover>
+                    <Label htmlFor="target-days">Days to achieve</Label>
+                    <Input
+                        id="target-days"
+                        type="number"
+                        placeholder="e.g., 30"
+                        value={newGoalDays}
+                        onChange={(e) => setNewGoalDays(e.target.value === '' ? '' : Number(e.target.value))}
+                        min="1"
+                    />
                   </div>
                 </div>
                 <DialogFooter>
@@ -283,26 +279,15 @@ export function Goals() {
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="edit-target-date">Target Date</Label>
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                <Button
-                                    id="edit-target-date"
-                                    variant={"outline"}
-                                    className={cn("w-full justify-start text-left font-normal", !editingGoal.targetDate && "text-muted-foreground")}
-                                >
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {editingGoal.targetDate ? format(editingGoal.targetDate.toDate(), "PPP") : <span>Pick a date</span>}
-                                </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                <Calendar
-                                    mode="single"
-                                    selected={editingGoal.targetDate?.toDate()}
-                                    onSelect={(date) => date && setEditingGoal({ ...editingGoal, targetDate: Timestamp.fromDate(date) })}
-                                />
-                                </PopoverContent>
-                            </Popover>
+                            <Label htmlFor="edit-target-days">Days to achieve (from today)</Label>
+                            <Input
+                                id="edit-target-days"
+                                type="number"
+                                placeholder="e.g., 30"
+                                value={editingGoalDays}
+                                onChange={(e) => setEditingGoalDays(e.target.value === '' ? '' : Number(e.target.value))}
+                                min="0"
+                            />
                          </div>
                       </div>
                       <DialogFooter>
@@ -342,3 +327,5 @@ export function Goals() {
     </div>
   );
 }
+
+    
