@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { BookOpen, CalendarIcon, Loader2 } from "lucide-react";
+import { BookOpen, CalendarIcon, Loader2, PlusCircle } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, Timestamp } from 'firebase/firestore';
@@ -54,6 +54,13 @@ export function LearningsLog({
     }
   }, [learningLog]);
 
+  const handleAddNewLog = () => {
+    setSelectedDate(new Date());
+    setDailyActivities('');
+    setPlannedActivities('');
+    setNewLearnings('');
+  };
+
 
   const handleSave = async () => {
     if (!user) {
@@ -92,30 +99,36 @@ export function LearningsLog({
             <CardDescription>Log your daily activities and new insights for any date.</CardDescription>
           </div>
         </div>
-         <div className="w-full md:w-auto">
-            <Label htmlFor="date">Log Date</Label>
-             <Popover>
-                <PopoverTrigger asChild>
-                <Button
-                    variant={"outline"}
-                    className={cn(
-                    "w-full md:w-[280px] justify-start text-left font-normal",
-                    !selectedDate && "text-muted-foreground"
-                    )}
-                >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    initialFocus
-                />
-                </PopoverContent>
-            </Popover>
+         <div className="w-full md:w-auto flex flex-col md:flex-row gap-2 items-start md:items-center">
+            <div className="grid gap-1.5">
+                <Label htmlFor="date">Log Date</Label>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                        "w-full md:w-[240px] justify-start text-left font-normal",
+                        !selectedDate && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
+            </div>
+             <Button variant="outline" onClick={handleAddNewLog} className="w-full md:w-auto md:self-end">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add New Log
+            </Button>
         </div>
       </CardHeader>
       <CardContent>
