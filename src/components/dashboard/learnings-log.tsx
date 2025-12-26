@@ -100,12 +100,6 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     setViewingLog(log);
   };
 
-  const handleAddNewLog = () => {
-    setSelectedDate(new Date());
-    setDailyActivities('');
-    setPlannedActivities('');
-  };
-
   const handleSave = async () => {
     if (!user) {
       toast({ variant: "destructive", title: "Not signed in" });
@@ -142,7 +136,8 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
         description: "The selected learning log has been deleted.",
       });
       if (selectedDate && format(selectedDate, 'yyyy-MM-dd') === logId) {
-        handleAddNewLog();
+        setDailyActivities('');
+        setPlannedActivities('');
       }
     } catch (error: any) {
       toast({
@@ -207,10 +202,6 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                     </PopoverContent>
                 </Popover>
             </div>
-             <Button variant="outline" onClick={handleAddNewLog} className="w-full md:w-auto md:self-end">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                New Log
-            </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -384,5 +375,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     </Card>
   );
 }
+
+    
 
     
