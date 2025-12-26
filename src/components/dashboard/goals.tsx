@@ -28,6 +28,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
@@ -131,6 +132,8 @@ export function Goals() {
       toast({ title: "Goal deleted" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error deleting goal", description: error.message });
+    } finally {
+      setIsSaving(false);
     }
   };
   
@@ -339,3 +342,5 @@ export function Goals() {
     </div>
   );
 }
+
+    
