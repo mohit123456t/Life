@@ -3,10 +3,9 @@
 
 import {
   FirebaseApp,
-  getApp,
 } from 'firebase/app';
-import { Auth, getAuth, User } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import { Auth, User } from 'firebase/auth';
+import { Firestore } from 'firebase/firestore';
 import {
   createContext,
   ReactNode,
@@ -14,6 +13,8 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { useUser } from './auth/use-user';
+
 
 export const FirebaseContext = createContext<{
   app: FirebaseApp;
@@ -61,15 +62,5 @@ export function useFirestore() {
   return useFirebase().firestore;
 }
 
-export function useUser() {
-  const { auth } = useFirebase();
-  const [user, setUser] = useState<User | null>(auth.currentUser);
-
-  useEffect(() => {
-    return auth.onAuthStateChanged((user) => {
-      setUser(user);
-    });
-  }, [auth]);
-
-  return user;
-}
+// Export useUser here to be used in other components
+export { useUser };
