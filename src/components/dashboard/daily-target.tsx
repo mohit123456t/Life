@@ -33,6 +33,7 @@ export type Target = {
   target: string;
   date: Timestamp;
   goalId?: string;
+  status: 'pending' | 'done' | 'not-done';
 };
 
 export type Goal = {
@@ -101,7 +102,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
     setDoc(docRef, {
       target: localDailyTarget,
       date: Timestamp.fromDate(selectedDate),
-      goalId: selectedGoalId || null,
+      goalId: selectedGoalId === 'none' ? null : selectedGoalId,
       status: 'pending'
     }, { merge: true }).then(() => {
       toast({
@@ -226,7 +227,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                     <SelectValue placeholder="Select a goal" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {(goals || []).map((goal) => (
                         <SelectItem key={goal.id} value={goal.id}>
                             {goal.title}
@@ -253,7 +254,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                       <p className="text-muted-foreground">{t.target}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleEdit(t)}>
+                      <Button variant="ghost" size="icon" onClick={() => handleEdit(t as Target)}>
                         <Pencil className="h-4 w-4" />
                         <span className="sr-only">Edit Target</span>
                       </Button>
