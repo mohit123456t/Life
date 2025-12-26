@@ -93,7 +93,7 @@ export function NotesSection() {
     try {
       await deleteDoc(docRef);
       toast({ title: "Note deleted" });
-    } catch (error: any) => {
+    } catch (error: any) {
       toast({ variant: "destructive", title: "Error deleting note", description: error.message });
     }
   };
