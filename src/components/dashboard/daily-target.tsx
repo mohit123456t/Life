@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 
@@ -36,8 +36,13 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   const user = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
+  const isAddingNew = useRef(false);
 
   useEffect(() => {
+    if (isAddingNew.current) {
+        isAddingNew.current = false;
+        return;
+    }
     if (selectedDate) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
       const existingTarget = allTargets.find(t => t.id === dateString);
@@ -79,7 +84,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
       await setDoc(docRef, {
         target: dailyTarget,
         date: serverTimestamp(),
-      });
+      }, { merge: true });
       toast({
         title: "Target Saved",
         description: `Your target for ${format(selectedDate, 'PPP')} has been saved.`,
@@ -96,6 +101,7 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
   };
 
   const handleAddNew = () => {
+    isAddingNew.current = true;
     setSelectedDate(new Date());
     setDailyTarget('');
   };
