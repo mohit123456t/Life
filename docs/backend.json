@@ -90,6 +90,10 @@
           "type": "string",
           "description": "A log of what the user did throughout the day."
         },
+        "plannedActivities": {
+          "type": "string",
+          "description": "A log of what the user had planned to do for the day."
+        },
         "newLearnings": {
           "type": "string",
           "description": "A log of at least 5 new things the user learned."

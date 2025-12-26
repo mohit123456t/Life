@@ -34,6 +34,7 @@ import { format } from 'date-fns';
 
 export default function LearningsLogPage() {
   const [dailyActivities, setDailyActivities] = useState('');
+  const [plannedActivities, setPlannedActivities] = useState('');
   const [newLearnings, setNewLearnings] = useState('');
   const pathname = usePathname();
   const firestore = useFirestore();
@@ -48,9 +49,11 @@ export default function LearningsLogPage() {
         if (docSnap.exists()) {
           const data = docSnap.data();
           setDailyActivities(data.dailyActivities || '');
+          setPlannedActivities(data.plannedActivities || '');
           setNewLearnings(data.newLearnings || '');
         } else {
           setDailyActivities('');
+          setPlannedActivities('');
           setNewLearnings('');
         }
       }, (error) => {
@@ -137,6 +140,8 @@ export default function LearningsLogPage() {
             <LearningsLog 
               dailyActivities={dailyActivities}
               setDailyActivities={setDailyActivities}
+              plannedActivities={plannedActivities}
+              setPlannedActivities={setPlannedActivities}
               newLearnings={newLearnings}
               setNewLearnings={setNewLearnings}
             />

@@ -15,11 +15,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 type LearningsLogProps = {
   dailyActivities: string;
   setDailyActivities: Dispatch<SetStateAction<string>>;
+  plannedActivities: string;
+  setPlannedActivities: Dispatch<SetStateAction<string>>;
   newLearnings: string;
   setNewLearnings: Dispatch<SetStateAction<string>>;
 };
 
-export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings, setNewLearnings }: LearningsLogProps) {
+export function LearningsLog({ 
+  dailyActivities, setDailyActivities, 
+  plannedActivities, setPlannedActivities,
+  newLearnings, setNewLearnings 
+}: LearningsLogProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedView, setSelectedView] = useState<'activities' | 'learnings'>('activities');
   const firestore = useFirestore();
@@ -37,6 +43,7 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
     try {
       await setDoc(docRef, { 
         dailyActivities,
+        plannedActivities,
         newLearnings,
         date: new Date() 
       }, { merge: true });
@@ -70,15 +77,27 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
           </Select>
 
           {selectedView === 'activities' && (
-            <div className="grid gap-2 animate-fade-in">
-              <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
-              <Textarea
-                id="daily-activities-textarea"
-                placeholder="e.g., Attended a meeting, worked on a project, read a book..."
-                className="min-h-[200px]"
-                value={dailyActivities}
-                onChange={(e) => setDailyActivities(e.target.value)}
-              />
+            <div className="grid md:grid-cols-2 gap-4 animate-fade-in">
+              <div className="grid gap-2">
+                <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
+                <Textarea
+                  id="daily-activities-textarea"
+                  placeholder="e.g., Attended a meeting, worked on a project, read a book..."
+                  className="min-h-[200px]"
+                  value={dailyActivities}
+                  onChange={(e) => setDailyActivities(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="planned-activities-textarea">What was your plan for today?</Label>
+                <Textarea
+                  id="planned-activities-textarea"
+                  placeholder="e.g., Finish the report, prepare for the presentation..."
+                  className="min-h-[200px]"
+                  value={plannedActivities}
+                  onChange={(e) => setPlannedActivities(e.target.value)}
+                />
+              </div>
             </div>
           )}
 
