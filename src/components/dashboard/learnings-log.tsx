@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { BookOpen, CalendarIcon, Loader2, PlusCircle, Trash2, Edit } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, deleteDoc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -27,6 +27,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog"
 
 type Learning = {
   id: string;
@@ -44,15 +54,22 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
   const [dailyActivities, setDailyActivities] = useState('');
   const [plannedActivities, setPlannedActivities] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
+  const [editingLog, setEditingLog] = useState<Learning | null>(null);
 
   useEffect(() => {
     setIsClient(true);
-    setSelectedDate(new Date());
   }, []);
+  
+  useEffect(() => {
+    if (isClient) {
+      setSelectedDate(new Date());
+    }
+  }, [isClient]);
 
   const learningLog = React.useMemo(() => {
       if (!selectedDate || !allLearnings) return null;
@@ -74,8 +91,8 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     setSelectedDate(date);
   };
   
-  const handleEditLog = (log: Learning) => {
-    setSelectedDate(log.date.toDate());
+  const handleEditClick = (log: Learning) => {
+    setEditingLog({ ...log });
   };
 
   const handleAddNewLog = () => {
@@ -83,7 +100,6 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     setDailyActivities('');
     setPlannedActivities('');
   };
-
 
   const handleSave = async () => {
     if (!user) {
@@ -111,7 +127,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     }
   };
 
-    const handleDeleteLog = async (logId: string) => {
+  const handleDeleteLog = async (logId: string) => {
     if (!user) return;
     const docRef = doc(firestore, 'users', user.uid, 'learnings', logId);
     try {
@@ -129,6 +145,24 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
         title: "Error deleting log",
         description: error.message,
       });
+    }
+  };
+  
+  const handleUpdateLog = async () => {
+    if (!user || !editingLog) return;
+    setIsSaving(true);
+    const docRef = doc(firestore, 'users', user.uid, 'learnings', editingLog.id);
+    try {
+      await updateDoc(docRef, {
+        dailyActivities: editingLog.dailyActivities,
+        plannedActivities: editingLog.plannedActivities,
+      });
+      toast({ title: "Log updated!" });
+      setEditingLog(null);
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Error updating log", description: error.message });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -224,10 +258,52 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleEditLog(log)}>
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit Log</span>
-                      </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={() => handleEditClick(log)}>
+                                    <Edit className="h-4 w-4" />
+                                    <span className="sr-only">Edit Log</span>
+                                </Button>
+                            </DialogTrigger>
+                             {editingLog && editingLog.id === log.id && (
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Edit Log for {format(editingLog.date.toDate(), 'PPP')}</DialogTitle>
+                                        <DialogDescription>
+                                            Update your activities and plans for this day.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="edit-daily-activities">What did you do today?</Label>
+                                            <Textarea
+                                                id="edit-daily-activities"
+                                                value={editingLog.dailyActivities}
+                                                onChange={(e) => setEditingLog({ ...editingLog, dailyActivities: e.target.value })}
+                                                className="min-h-[100px]"
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="edit-planned-activities">What was your plan for today?</Label>
+                                            <Textarea
+                                                id="edit-planned-activities"
+                                                value={editingLog.plannedActivities}
+                                                onChange={(e) => setEditingLog({ ...editingLog, plannedActivities: e.target.value })}
+                                                className="min-h-[100px]"
+                                            />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                          <Button variant="outline">Cancel</Button>
+                                        </DialogClose>
+                                        <Button onClick={handleUpdateLog} disabled={isSaving}>
+                                            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
+                                        </Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            )}
+                        </Dialog>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
@@ -262,5 +338,3 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     </Card>
   );
 }
-
-    
