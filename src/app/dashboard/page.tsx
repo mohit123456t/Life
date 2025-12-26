@@ -24,57 +24,19 @@ import {
 import Link from 'next/link';
 
 import { ProgressChart } from '@/components/dashboard/progress-chart';
-import { ProgressAnalysis } from '@/components/dashboard/progress-analysis';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser, useCollection } from '@/firebase';
-import { doc, onSnapshot, collection, query, orderBy, Timestamp } from 'firebase/firestore';
-import { format } from 'date-fns';
-import React, { useState, useEffect, useMemo } from 'react';
-import { SheetTitle } from '@/components/ui/sheet';
+import { collection, query, Timestamp } from 'firebase/firestore';
+import React, { useMemo } from 'react';
 import { ProgressSummary, type Target as TargetType } from '@/components/dashboard/progress-summary';
 
 
 export default function DashboardPage() {
-  const [dailyTarget, setDailyTarget] = useState('');
-  const [learningsLog, setLearningsLog] = useState('');
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
-
-  useEffect(() => {
-    if (user && firestore) {
-      const dateString = format(new Date(), 'yyyy-MM-dd');
-      
-      const targetDocRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
-      const unsubscribeTarget = onSnapshot(targetDocRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setDailyTarget(docSnap.data().target);
-        } else {
-          setDailyTarget(''); 
-        }
-      }, (error) => {
-        console.error("Error fetching today's target:", error);
-      });
-
-      const learningsDocRef = doc(firestore, 'users', user.uid, 'learnings', dateString);
-      const unsubscribeLearnings = onSnapshot(learningsDocRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setLearningsLog(docSnap.data().log);
-        } else {
-          setLearningsLog('');
-        }
-      }, (error) => {
-        console.error("Error fetching today's learning log:", error);
-      });
-
-      return () => {
-        unsubscribeTarget();
-        unsubscribeLearnings();
-      };
-    }
-  }, [user, firestore]);
   
   const allTargetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -88,7 +50,7 @@ export default function DashboardPage() {
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <h1 className="text-xl font-bold font-headline">Progress Tracker</h1>
           </div>
         </SidebarHeader>
@@ -145,8 +107,11 @@ export default function DashboardPage() {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="shrink-0" />
             <ThemeToggle />
-            <UserNav />
+          </div>
+          <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -156,15 +121,9 @@ export default function DashboardPage() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
           <ProgressSummary targets={allTargets as TargetType[]} />
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div className="lg:col-span-2" id="progress-chart">
+          <div className="grid gap-6">
+            <div id="progress-chart">
               <ProgressChart targets={allTargets as TargetType[]} />
-            </div>
-            <div className="lg:col-span-1" id="progress-analysis">
-              <ProgressAnalysis
-                dailyTarget={dailyTarget}
-                learningsLog={learningsLog}
-              />
             </div>
           </div>
         </main>
