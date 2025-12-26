@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, a from 'react';
+import React from 'react';
 import { DailyTarget } from '@/components/dashboard/daily-target';
 import {
   SidebarProvider,
