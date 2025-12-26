@@ -10,7 +10,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type LearningsLogProps = {
   dailyActivities: string;
@@ -21,6 +21,7 @@ type LearningsLogProps = {
 
 export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings, setNewLearnings }: LearningsLogProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedView, setSelectedView] = useState<'activities' | 'learnings'>('activities');
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
@@ -57,13 +58,19 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
         </div>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="activities" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="activities">Daily Activities</TabsTrigger>
-            <TabsTrigger value="learnings">New Learnings</TabsTrigger>
-          </TabsList>
-          <TabsContent value="activities" className="mt-4">
-            <div className="grid gap-2">
+        <div className="space-y-4">
+          <Select value={selectedView} onValueChange={(value: 'activities' | 'learnings') => setSelectedView(value)}>
+            <SelectTrigger className="w-full md:w-1/3">
+              <SelectValue placeholder="Select a view" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="activities">Daily Activities</SelectItem>
+              <SelectItem value="learnings">New Learnings</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {selectedView === 'activities' && (
+            <div className="grid gap-2 animate-fade-in">
               <Label htmlFor="daily-activities-textarea">What did you do today?</Label>
               <Textarea
                 id="daily-activities-textarea"
@@ -73,9 +80,10 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
                 onChange={(e) => setDailyActivities(e.target.value)}
               />
             </div>
-          </TabsContent>
-          <TabsContent value="learnings" className="mt-4">
-            <div className="grid gap-2">
+          )}
+
+          {selectedView === 'learnings' && (
+            <div className="grid gap-2 animate-fade-in">
               <Label htmlFor="new-learnings-textarea">What are 5 new things you learned today?</Label>
               <Textarea
                 id="new-learnings-textarea"
@@ -85,8 +93,8 @@ export function LearningsLog({ dailyActivities, setDailyActivities, newLearnings
                 onChange={(e) => setNewLearnings(e.target.value)}
               />
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </CardContent>
       <CardFooter>
         <Button onClick={handleSave} disabled={isLoading}>
