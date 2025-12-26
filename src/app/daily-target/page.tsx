@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, a from 'react';
 import { DailyTarget } from '@/components/dashboard/daily-target';
 import {
   SidebarProvider,
@@ -28,9 +28,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { useFirestore, useUser } from '@/firebase';
-import { collection, onSnapshot, query, orderBy, Timestamp } from 'firebase/firestore';
-import { format } from 'date-fns';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { useMemo } from 'react';
 
 export type Target = {
   id: string;
@@ -39,35 +39,16 @@ export type Target = {
 };
 
 export default function DailyTargetPage() {
-  const [allTargets, setAllTargets] = useState<Target[]>([]);
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
 
-  useEffect(() => {
-    if (user && firestore) {
-      const targetsCollectionRef = collection(firestore, 'users', user.uid, 'dailyTargets');
-      const q = query(targetsCollectionRef, orderBy('date', 'desc'));
-      
-      const unsubscribe = onSnapshot(q, (querySnapshot) => {
-        const targetsData: Target[] = [];
-        querySnapshot.forEach((doc) => {
-          const data = doc.data();
-          // The 'date' field from firestore can be a Timestamp or a Date object from the recent save
-          const date = data.date instanceof Timestamp ? data.date.toDate() : data.date;
-          targetsData.push({
-            id: doc.id,
-            target: data.target,
-            date: format(date, 'PPP'),
-          });
-        });
-        setAllTargets(targetsData);
-      });
-
-      return () => unsubscribe();
-    }
+  const targetsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
   }, [user, firestore]);
-
+  
+  const { data: allTargets = [] } = useCollection(targetsQuery);
 
   return (
     <SidebarProvider>
@@ -131,17 +112,17 @@ export default function DailyTargetPage() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="items-center">
+        <SidebarFooter className="flex-row items-center justify-between p-2 group-data-[state=collapsed]:hidden">
           <ThemeToggle />
+          <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+        <header className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-4">
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Daily Target</h2>
           </div>
-          <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <DailyTarget 

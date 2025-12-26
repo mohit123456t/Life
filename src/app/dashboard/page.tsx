@@ -136,17 +136,17 @@ export default function DashboardPage() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="items-center">
+        <SidebarFooter className="flex-row items-center justify-between p-2 group-data-[state=collapsed]:hidden">
           <ThemeToggle />
+          <UserNav />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+        <header className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-4">
             <SidebarTrigger />
             <h2 className="text-2xl font-bold font-headline">Dashboard</h2>
           </div>
-          <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
