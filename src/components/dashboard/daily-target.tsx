@@ -11,7 +11,7 @@ import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, Target as TargetIcon } from "lucide-react";
+import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
 import React, { useEffect } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
@@ -95,14 +95,25 @@ export function DailyTarget({ dailyTarget, setDailyTarget, selectedDate, setSele
     }
   };
 
+  const handleAddNew = () => {
+    setSelectedDate(new Date());
+    setDailyTarget('');
+  };
+
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
-      <CardHeader className="flex flex-row items-center gap-4">
-        <TargetIcon className="w-8 h-8 text-primary" />
-        <div>
-          <CardTitle className="font-headline">Add or Edit Daily Target</CardTitle>
-          <CardDescription>Select a date and set a new goal or update an existing one.</CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div className="flex items-center gap-4">
+          <TargetIcon className="w-8 h-8 text-primary" />
+          <div>
+            <CardTitle className="font-headline">Add or Edit Daily Target</CardTitle>
+            <CardDescription>Select a date and set a new goal or update an existing one.</CardDescription>
+          </div>
         </div>
+        <Button variant="outline" onClick={handleAddNew}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add New Target
+        </Button>
       </CardHeader>
       <CardContent className="grid gap-6">
         <div className="grid md:grid-cols-2 gap-6">
