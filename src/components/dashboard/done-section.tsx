@@ -96,7 +96,7 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
         <Card>
           <CardHeader>
             <CardTitle>Manage Your Daily Targets</CardTitle>
-            <CardDescription>Mark your daily targets as complete by checking the box.</CardDescription>
+            <CardDescription>Mark your daily targets as complete by checking the box. Past targets are locked.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {(!targets || targets.length === 0) ? (
@@ -104,6 +104,8 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
             ) : (
                 (targets || []).map(target => {
                   const effectiveStatus = getTargetEffectiveStatus(target);
+                  const isFromPast = isPast(target.date.toDate()) && !isToday(target.date.toDate());
+                  
                   return (
                     <div key={target.id} className="flex items-center justify-between p-3 rounded-md border">
                         <div className="flex items-center gap-3">
@@ -117,6 +119,7 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
                           checked={effectiveStatus === 'done'}
                           onCheckedChange={(checked) => handleTargetStatusChange(target.id, !!checked)}
                           aria-label={`Mark target '${target.target}' as done`}
+                          disabled={isFromPast}
                         />
                     </div>
                   );
