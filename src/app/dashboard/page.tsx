@@ -31,7 +31,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { format } from 'date-fns';
 
 export default function DashboardPage() {
@@ -42,21 +42,23 @@ export default function DashboardPage() {
   const user = useUser();
 
   useEffect(() => {
-    const fetchTodaysTarget = async () => {
-      if (user && firestore) {
-        const dateString = format(new Date(), 'yyyy-MM-dd');
-        const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
-        try {
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            setDailyTarget(docSnap.data().target);
-          }
-        } catch (error) {
-          console.error("Error fetching today's target:", error);
+    if (user && firestore) {
+      const dateString = format(new Date(), 'yyyy-MM-dd');
+      const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', dateString);
+      
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setDailyTarget(docSnap.data().target);
+        } else {
+          setDailyTarget(''); // Clear target if document doesn't exist for today
         }
-      }
-    };
-    fetchTodaysTarget();
+      }, (error) => {
+        console.error("Error fetching today's target:", error);
+        // We can optionally show a toast or message to the user here
+      });
+
+      return () => unsubscribe(); // Cleanup the listener on unmount
+    }
   }, [user, firestore]);
 
   return (
