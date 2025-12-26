@@ -7,14 +7,26 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon } from "lucide-react";
+import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2 } from "lucide-react";
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
 
 export type Target = {
   id: string;
@@ -37,7 +49,7 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
   useEffect(() => {
     if (selectedDate) {
       const dateString = format(selectedDate, 'yyyy-MM-dd');
-      const existingTarget = allTargets?.find(t => t.id === dateString);
+      const existingTarget = (allTargets || []).find(t => t.id === dateString);
       setLocalDailyTarget(existingTarget?.target || '');
     } else {
       setLocalDailyTarget('');
@@ -95,19 +107,43 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
        setIsLoading(false);
     });
   };
+
+  const handleDeleteTarget = async (targetId: string) => {
+    if (!user) return;
+    const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', targetId);
+    try {
+      await deleteDoc(docRef);
+      toast({
+        title: "Target Deleted",
+        description: "The selected target has been deleted.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error deleting target",
+        description: error.message,
+      });
+    }
+  };
   
   const handleAddNew = () => {
     setSelectedDate(new Date());
     setLocalDailyTarget('');
+  };
+  
+  const handleEdit = (target: Target) => {
+    setSelectedDate(target.date.toDate());
+    setLocalDailyTarget(target.target);
   };
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
   }
 
-  const formatTargetDate = (date: Timestamp) => {
+  const formatTargetDate = (date: Timestamp | Date) => {
     if (!date) return '';
-    return format(date.toDate(), 'PPP');
+    const dateObj = date instanceof Timestamp ? date.toDate() : date;
+    return format(dateObj, 'PPP');
   };
 
   const currentTargetExists = (allTargets || []).some(t => t.id === (selectedDate ? format(selectedDate, 'yyyy-MM-dd') : ''));
@@ -179,9 +215,39 @@ export function DailyTarget({ allTargets }: DailyTargetProps) {
             <div className="space-y-4 pr-4">
               {(allTargets || []).length > 0 ? (
                 (allTargets || []).map((t) => (
-                  <div key={t.id} className="p-3 rounded-md border bg-card">
-                    <p className="font-semibold">{formatTargetDate(t.date)}</p>
-                    <p className="text-muted-foreground">{t.target}</p>
+                  <div key={t.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
+                    <div>
+                      <p className="font-semibold">{formatTargetDate(t.date)}</p>
+                      <p className="text-muted-foreground">{t.target}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => handleEdit(t)}>
+                        <Pencil className="h-4 w-4" />
+                        <span className="sr-only">Edit Target</span>
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete Target</span>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete your daily target.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteTarget(t.id)}>
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
                   </div>
                 ))
               ) : (
