@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // USERS
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+    
+    // DAILY TARGETS
+    match /users/{userId}/dailyTargets/{targetId} {
+      allow read, write, delete: if isOwner(userId);
+    }
+    
+    // LEARNINGS
+    match /users/{userId}/learnings/{learningId} {
+      allow read, write, delete: if isOwner(userId);
+    }
+    
+    // NOTES
+    match /users/{userId}/notes/{noteId} {
+      allow read, write, delete: if isOwner(userId);
+    }
+  }
+}

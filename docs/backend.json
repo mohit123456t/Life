@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        }
+      },
+      "required": [
+        "uid",
+        "email"
+      ]
+    },
+    "dailyTarget": {
+      "title": "Daily Target",
+      "description": "A daily target set by the user.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "The content of the daily target."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date for which the target is set."
+        }
+      },
+      "required": [
+        "target",
+        "date"
+      ]
+    },
+    "learning": {
+      "title": "Learning Log",
+      "description": "A log of learnings for a specific day.",
+      "type": "object",
+      "properties": {
+        "log": {
+          "type": "string",
+          "description": "The content of the learning log."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date of the learning log."
+        }
+      },
+      "required": [
+        "log",
+        "date"
+      ]
+    },
+    "note": {
+      "title": "Note",
+      "description": "A user-created note.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "The content of the note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the note was created."
+        }
+      },
+      "required": [
+        "content",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "anonymous",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/user"
+      },
+      "description": "Stores user profile information."
+    },
+    "/users/{userId}/dailyTargets/{targetId}": {
+      "schema": {
+        "$ref": "#/backend/entities/dailyTarget"
+      },
+      "description": "Stores daily targets for each user."
+    },
+    "/users/{userId}/learnings/{learningId}": {
+      "schema": {
+        "$ref": "#/backend/entities/learning"
+      },
+      "description": "Stores daily learning logs for each user."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/backend/entities/note"
+      },
+      "description": "Stores individual notes for each user."
+    }
+  }
+}

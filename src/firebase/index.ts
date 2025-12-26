@@ -34,6 +34,6 @@ export {
   useFirestore,
 } from './provider';
 
-// This is a re-export from provider.tsx, but since we had a circular
-// dependency issue before, it's safer to just have it here where useUser is also defined.
 export { useUser } from './auth/use-user';
+export { useCollection } from './firestore/use-collection';
+export { useDoc } from './firestore/use-doc';
