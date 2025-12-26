@@ -32,6 +32,8 @@ import { ProgressSummary } from '@/components/dashboard/progress-summary';
 import { useMemo } from 'react';
 import { subDays, format } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
+import { PendingTargets } from '@/components/dashboard/pending-targets';
+
 
 export type Target = {
   id: string;
@@ -40,6 +42,15 @@ export type Target = {
   goalId: string;
   status: 'pending' | 'done' | 'not-done';
 };
+
+export type GoalType = {
+  id: string;
+  title: string;
+  description: string;
+  status: 'in-progress' | 'achieved';
+  createdAt: Timestamp;
+};
+
 
 export default function DashboardPage() {
   const pathname = usePathname();
@@ -52,6 +63,18 @@ export default function DashboardPage() {
   }, [user, firestore]);
 
   const { data: targets, loading: targetsLoading } = useCollection<Omit<Target, 'id'>>(targetsQuery);
+
+  const goalsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(
+      collection(firestore, 'users', user.uid, 'goals'),
+      where('status', '==', 'in-progress'),
+      orderBy('createdAt', 'desc')
+    );
+  }, [user, firestore]);
+
+  const { data: goals, loading: goalsLoading } = useCollection<Omit<GoalType, 'id'>>(goalsQuery);
+
 
   const progressData = useMemo(() => {
     if (!targets) return { total: 0, completed: 0, pending: 0, successRate: 0 };
@@ -158,7 +181,10 @@ export default function DashboardPage() {
              successRate={progressData.successRate}
              loading={targetsLoading}
           />
-          <ProgressChart data={chartData} loading={targetsLoading} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ProgressChart data={chartData} loading={targetsLoading} />
+            <PendingTargets targets={targets as Target[]} goals={goals as GoalType[]} loading={targetsLoading || goalsLoading} />
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
