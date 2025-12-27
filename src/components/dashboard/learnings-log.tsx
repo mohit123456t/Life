@@ -1,4 +1,3 @@
-
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useState, useEffect } from 'react';
@@ -25,7 +24,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -34,7 +32,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog"
 import {
@@ -255,23 +252,14 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                 (allLearnings || []).map((log) => {
                     return (
                         <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
-                            <div>
-                                <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
-                                <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
-                                    <span className="font-medium">Did:</span> {log.dailyActivities || 'No activities logged.'}
-                                </p>
-                                <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
-                                    <span className="font-medium">Planned:</span> {log.plannedActivities || 'No plans logged.'}
-                                </p>
-                            </div>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon">
+                                    <Button variant="ghost" size="icon" className="mr-2">
                                         <MoreVertical className="h-4 w-4" />
                                         <span className="sr-only">More actions</span>
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent align="start">
                                     <DropdownMenuItem onClick={() => handleViewClick(log)}>
                                         <Eye className="mr-2 h-4 w-4" />
                                         View
@@ -286,6 +274,15 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
+                            <div className="flex-1 min-w-0">
+                                <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
+                                <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
+                                    <span className="font-medium">Did:</span> {log.dailyActivities || 'No activities logged.'}
+                                </p>
+                                <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
+                                    <span className="font-medium">Planned:</span> {log.plannedActivities || 'No plans logged.'}
+                                </p>
+                            </div>
                         </div>
                     );
                 })
@@ -302,7 +299,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                 <DialogHeader>
                     <DialogTitle>Log for {viewingLog ? format(viewingLog.date.toDate(), 'PPP') : ''}</DialogTitle>
                     <DialogDescription>
-                        This log is from a past date and cannot be edited.
+                        This log is from a past date.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -381,5 +378,3 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
     </Card>
   );
 }
-
-    
