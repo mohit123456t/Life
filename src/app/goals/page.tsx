@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Goals } from '@/components/dashboard/goals';
 import {
   SidebarProvider,
@@ -25,15 +25,39 @@ import {
   CheckCircle,
   Lightbulb,
   CalendarOff,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
+import { useAuth } from '@/firebase';
 
 export default function GoalsPage() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const router = useRouter();
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      if (user) {
+        setAuthLoading(false);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [auth, router]);
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -132,3 +156,5 @@ export default function GoalsPage() {
     </SidebarProvider>
   );
 }
+
+    

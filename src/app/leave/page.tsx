@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { LeaveLog } from '@/components/dashboard/leave-log';
 import {
   SidebarProvider,
@@ -25,12 +25,13 @@ import {
   CheckCircle,
   Lightbulb,
   CalendarOff,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
 
@@ -44,6 +45,20 @@ export default function LeavePage() {
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      if (user) {
+        setAuthLoading(false);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [auth, router]);
   
   const leaveQuery = React.useMemo(() => {
     if (!user || !firestore) return null;
@@ -51,6 +66,14 @@ export default function LeavePage() {
   }, [user, firestore]);
 
   const { data: allLeaves } = useCollection<Omit<Leave, 'id'>>(leaveQuery);
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -151,3 +174,5 @@ export default function LeavePage() {
     </SidebarProvider>
   );
 }
+
+    

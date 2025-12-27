@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import {
   SidebarProvider,
   Sidebar,
@@ -24,13 +24,14 @@ import {
   CheckCircle,
   Lightbulb,
   CalendarOff,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { DoneSection } from '@/components/dashboard/done-section';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
 
@@ -55,6 +56,20 @@ export default function DonePage() {
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      if (user) {
+        setAuthLoading(false);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [auth, router]);
 
   const targetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -69,6 +84,14 @@ export default function DonePage() {
   }, [user, firestore]);
 
   const { data: goals } = useCollection<Omit<Goal, 'id'>>(goalsQuery);
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
 
   return (
@@ -168,3 +191,5 @@ export default function DonePage() {
     </SidebarProvider>
   );
 }
+
+    

@@ -22,16 +22,17 @@ import {
   CheckCircle,
   Lightbulb,
   CalendarOff,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
 
 import { ThemeToggle } from '@/components/theme-toggle';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -72,7 +73,22 @@ export default function DashboardPage() {
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const [authLoading, setAuthLoading] = useState(true);
+
   const [timeRange, setTimeRange] = useState<'7d' | '1m' | '1y'>('7d');
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      if (user) {
+        setAuthLoading(false);
+      } else {
+        router.push('/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [auth, router]);
 
   const targetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -197,6 +213,14 @@ export default function DashboardPage() {
     }
 
   }, [targets, timeRange]);
+
+  if (authLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
   
   return (
     <SidebarProvider>
@@ -308,3 +332,5 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
+
+    
