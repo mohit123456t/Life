@@ -1,4 +1,3 @@
-
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useState, useEffect } from 'react';
@@ -244,73 +243,59 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                     const isFromPast = isPast(log.date.toDate()) && !isToday(log.date.toDate());
                     return (
                         <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
-                            <div>
-                            <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
-                            <p className="text-sm text-muted-foreground truncate max-w-xs mt-1">
-                                {log.newLearnings || 'No new learnings logged.'}
-                            </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Dialog open={viewingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setViewingLog(null)}>
-                                    <DialogTrigger asChild>
-                                      <span/>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-md">
-                                        <DialogHeader>
-                                            <DialogTitle>Learnings for {format(viewingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
-                                        </DialogHeader>
-                                        <div className="grid gap-4 py-4">
-                                            <div>
-                                                <Label className="font-semibold">New Learnings:</Label>
-                                                <p className="text-sm text-muted-foreground mt-1 p-2 border rounded-md bg-muted min-h-[100px] whitespace-pre-wrap">{viewingLog?.newLearnings || 'Not specified.'}</p>
-                                            </div>
-                                        </div>
-                                        <DialogFooter>
-                                            <DialogClose asChild>
-                                                <Button>Close</Button>
-                                            </DialogClose>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                                <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
-                                     <DialogTrigger asChild>
-                                      <span/>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-md">
-                                        <DialogHeader>
-                                            <DialogTitle>Edit Learnings for {format(editingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
-                                        </DialogHeader>
-                                        <div className="grid gap-4 py-4">
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="edit-new-learnings">New Learnings</Label>
-                                                <Textarea
-                                                    id="edit-new-learnings"
-                                                    value={editingLog?.newLearnings}
-                                                    onChange={(e) => setEditingLog(prev => prev ? { ...prev, newLearnings: e.target.value } : null)}
-                                                    className="min-h-[100px]"
-                                                />
-                                            </div>
-                                        </div>
-                                        <DialogFooter>
-                                            <DialogClose asChild>
-                                                <Button variant="outline">Cancel</Button>
-                                            </DialogClose>
-                                            <Button onClick={handleUpdateLog} disabled={isSaving}>
-                                                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                                
+                            <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <AlertDialog>
+                                    <Dialog open={viewingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setViewingLog(null)}>
+                                        <DialogTrigger asChild><span/></DialogTrigger>
+                                        <DialogContent className="sm:max-w-md">
+                                            <DialogHeader>
+                                                <DialogTitle>Learnings for {format(viewingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
+                                            </DialogHeader>
+                                            <div className="grid gap-4 py-4">
+                                                <div>
+                                                    <Label className="font-semibold">New Learnings:</Label>
+                                                    <p className="text-sm text-muted-foreground mt-1 p-2 border rounded-md bg-muted min-h-[100px] whitespace-pre-wrap">{viewingLog?.newLearnings || 'Not specified.'}</p>
+                                                </div>
+                                            </div>
+                                            <DialogFooter>
+                                                <DialogClose asChild><Button>Close</Button></DialogClose>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                    <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
+                                        <DialogTrigger asChild><span/></DialogTrigger>
+                                        <DialogContent className="sm:max-w-md">
+                                            <DialogHeader>
+                                                <DialogTitle>Edit Learnings for {format(editingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
+                                            </DialogHeader>
+                                            <div className="grid gap-4 py-4">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="edit-new-learnings">New Learnings</Label>
+                                                    <Textarea
+                                                        id="edit-new-learnings"
+                                                        value={editingLog?.newLearnings}
+                                                        onChange={(e) => setEditingLog(prev => prev ? { ...prev, newLearnings: e.target.value } : null)}
+                                                        className="min-h-[100px]"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <DialogFooter>
+                                                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                                                <Button onClick={handleUpdateLog} disabled={isSaving}>
+                                                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                    
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon">
+                                            <Button variant="ghost" size="icon" className="shrink-0">
                                                 <MoreVertical className="h-4 w-4" />
                                                 <span className="sr-only">More actions</span>
                                             </Button>
                                         </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
+                                        <DropdownMenuContent align="start">
                                             <DialogTrigger asChild>
                                                 <DropdownMenuItem onClick={() => handleViewClick(log)}>
                                                     <Eye className="mr-2 h-4 w-4" />
@@ -348,6 +333,13 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
+                                
+                                <div className="min-w-0">
+                                    <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
+                                    <p className="text-sm text-muted-foreground truncate mt-1">
+                                        {log.newLearnings || 'No new learnings logged.'}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     );
