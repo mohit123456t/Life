@@ -258,9 +258,6 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                     <DialogContent className="sm:max-w-md">
                                         <DialogHeader>
                                             <DialogTitle>Learnings for {format(viewingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
-                                            <DialogDescription>
-                                                This log is from a past date and cannot be edited.
-                                            </DialogDescription>
                                         </DialogHeader>
                                         <div className="grid gap-4 py-4">
                                             <div>
@@ -314,15 +311,19 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => handleViewClick(log)}>
-                                                <Eye className="mr-2 h-4 w-4" />
-                                                View
-                                            </DropdownMenuItem>
-                                            {!isFromPast && (
-                                                <DropdownMenuItem onClick={() => handleEditClick(log)}>
-                                                    <Edit className="mr-2 h-4 w-4" />
-                                                    Edit
+                                            <DialogTrigger asChild>
+                                                <DropdownMenuItem onClick={() => handleViewClick(log)}>
+                                                    <Eye className="mr-2 h-4 w-4" />
+                                                    View
                                                 </DropdownMenuItem>
+                                            </DialogTrigger>
+                                            {!isFromPast && (
+                                                <DialogTrigger asChild>
+                                                    <DropdownMenuItem onClick={() => handleEditClick(log)}>
+                                                        <Edit className="mr-2 h-4 w-4" />
+                                                        Edit
+                                                    </DropdownMenuItem>
+                                                </DialogTrigger>
                                             )}
                                             <AlertDialogTrigger asChild>
                                                 <DropdownMenuItem className="text-destructive">
@@ -360,5 +361,3 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
     </Card>
   );
 }
-
-    
