@@ -252,6 +252,9 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                             </div>
                             <div className="flex items-center gap-2">
                                 <Dialog open={viewingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setViewingLog(null)}>
+                                    <DialogTrigger asChild>
+                                      <span/>
+                                    </DialogTrigger>
                                     <DialogContent className="sm:max-w-md">
                                         <DialogHeader>
                                             <DialogTitle>Learnings for {format(viewingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
@@ -273,6 +276,9 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                     </DialogContent>
                                 </Dialog>
                                 <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
+                                     <DialogTrigger asChild>
+                                      <span/>
+                                    </DialogTrigger>
                                     <DialogContent className="sm:max-w-md">
                                         <DialogHeader>
                                             <DialogTitle>Edit Learnings for {format(editingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
@@ -298,7 +304,34 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                         </DialogFooter>
                                     </DialogContent>
                                 </Dialog>
+                                
                                 <AlertDialog>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon">
+                                                <MoreVertical className="h-4 w-4" />
+                                                <span className="sr-only">More actions</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onClick={() => handleViewClick(log)}>
+                                                <Eye className="mr-2 h-4 w-4" />
+                                                View
+                                            </DropdownMenuItem>
+                                            {!isFromPast && (
+                                                <DropdownMenuItem onClick={() => handleEditClick(log)}>
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    Edit
+                                                </DropdownMenuItem>
+                                            )}
+                                            <AlertDialogTrigger asChild>
+                                                <DropdownMenuItem className="text-destructive">
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                     <AlertDialogContent>
                                         <AlertDialogHeader>
                                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -314,33 +347,6 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon">
-                                            <MoreVertical className="h-4 w-4" />
-                                            <span className="sr-only">More actions</span>
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem onClick={() => handleViewClick(log)} onSelect={() => setViewingLog(log)}>
-                                            <Eye className="mr-2 h-4 w-4" />
-                                            View
-                                        </DropdownMenuItem>
-                                        {!isFromPast && (
-                                            <DropdownMenuItem onClick={() => handleEditClick(log)} onSelect={() => setEditingLog(log)}>
-                                                <Edit className="mr-2 h-4 w-4" />
-                                                Edit
-                                            </DropdownMenuItem>
-                                        )}
-                                         <AlertDialogTrigger asChild>
-                                            <DropdownMenuItem className="text-destructive">
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </AlertDialogTrigger>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
                             </div>
                         </div>
                     );
@@ -356,4 +362,3 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
 }
 
     
-
