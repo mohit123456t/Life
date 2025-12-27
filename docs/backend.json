@@ -55,6 +55,28 @@
       },
       "required": ["title", "status", "createdAt", "targetDate"]
     },
+    "milestone": {
+      "title": "Milestone",
+      "description": "A sub-task or milestone for a long-term goal.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the milestone."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "The completion status of the milestone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the milestone was created."
+        }
+      },
+      "required": ["title", "status", "createdAt"]
+    },
     "dailyTarget": {
       "title": "Daily Target",
       "description": "A daily target set by the user, linked to a goal.",
@@ -189,6 +211,12 @@
         "$ref": "#/backend/entities/goal"
       },
       "description": "Stores long-term goals for each user."
+    },
+    "/users/{userId}/goals/{goalId}/milestones/{milestoneId}": {
+      "schema": {
+        "$ref": "#/backend/entities/milestone"
+      },
+      "description": "Stores milestones for a specific goal."
     },
     "/users/{userId}/dailyTargets/{targetId}": {
       "schema": {

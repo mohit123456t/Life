@@ -17,6 +17,11 @@ service cloud.firestore {
     // GOALS
     match /users/{userId}/goals/{goalId} {
       allow read, write, delete: if isOwner(userId);
+
+        // MILESTONES
+        match /milestones/{milestoneId} {
+            allow read, write, delete: if isOwner(userId);
+        }
     }
     
     // DAILY TARGETS
