@@ -155,7 +155,7 @@ export default function DonePage() {
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <div className="md:hidden">
+          <div className="hidden md:block">
             <SidebarTrigger/>
           </div>
           <h1 className="text-lg font-semibold">Done</h1>
