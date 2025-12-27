@@ -32,7 +32,7 @@ import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
 import { useMemo, useState } from 'react';
-import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay } from 'date-fns';
+import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -84,7 +84,6 @@ export default function DashboardPage() {
     if (!user || !firestore) return null;
     return query(
       collection(firestore, 'users', user.uid, 'goals'),
-      where('status', '==', 'in-progress'),
       orderBy('createdAt', 'desc')
     );
   }, [user, firestore]);
@@ -93,29 +92,32 @@ export default function DashboardPage() {
 
 
   const progressData = useMemo(() => {
-    if (!targets) return { total: 0, completed: 0, pending: 0, notDone: 0, successRate: 0 };
+    if (!targets || !goals) return { 
+        goalsCompleted: 0, 
+        goalsInProgress: 0,
+        todayTargetsDone: 0,
+        todayTargetsPending: 0,
+        successRate: 0 
+    };
 
-    const total = targets.length;
-    let completed = 0;
-    let pending = 0;
-    let notDone = 0;
+    const goalsCompleted = (goals || []).filter(g => g.status === 'achieved').length;
+    const goalsInProgress = (goals || []).filter(g => g.status === 'in-progress').length;
 
-    targets.forEach(t => {
-        const effectiveStatus = getTargetEffectiveStatus(t);
-        if (effectiveStatus === 'done') {
-            completed++;
-        } else if (effectiveStatus === 'not-done') {
-            notDone++;
-        } else {
-            pending++;
-        }
-    });
+    const today = new Date();
+    const todaysTargets = (targets || []).filter(t => isToday(t.date.toDate()));
 
-    const relevantTargets = completed + notDone;
-    const successRate = relevantTargets > 0 ? Math.round((completed / relevantTargets) * 100) : 0;
+    const todayTargetsDone = todaysTargets.filter(t => t.status === 'done').length;
+    const todayTargetsPending = todaysTargets.filter(t => t.status === 'pending').length;
+
+    const pastTargets = (targets || []).filter(t => isPast(t.date.toDate()));
+    const completedPast = pastTargets.filter(t => getTargetEffectiveStatus(t) === 'done').length;
+    const notDonePast = pastTargets.filter(t => getTargetEffectiveStatus(t) === 'not-done').length;
     
-    return { total, completed, pending, notDone, successRate };
-  }, [targets]);
+    const relevantTargets = completedPast + notDonePast;
+    const successRate = relevantTargets > 0 ? Math.round((completedPast / relevantTargets) * 100) : 0;
+    
+    return { goalsCompleted, goalsInProgress, todayTargetsDone, todayTargetsPending, successRate };
+  }, [targets, goals]);
 
   const chartData = useMemo(() => {
     const now = new Date();
@@ -284,12 +286,12 @@ export default function DashboardPage() {
         </header>
         <main className="flex-1 p-4 space-y-6">
           <ProgressSummary 
-             total={progressData.total}
-             completed={progressData.completed}
-             pending={progressData.pending}
-             notDone={progressData.notDone}
+             goalsCompleted={progressData.goalsCompleted}
+             goalsInProgress={progressData.goalsInProgress}
+             todayTargetsDone={progressData.todayTargetsDone}
+             todayTargetsPending={progressData.todayTargetsPending}
              successRate={progressData.successRate}
-             loading={targetsLoading}
+             loading={targetsLoading || goalsLoading}
           />
           <ProgressChart 
             data={chartData} 
