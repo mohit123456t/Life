@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Lightbulb, CalendarIcon, Loader2, PlusCircle, Trash2, Edit, Eye } from "lucide-react";
+import { Lightbulb, CalendarIcon, Loader2, PlusCircle, Trash2, Edit, Eye, MoreVertical } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, Timestamp, deleteDoc, updateDoc } from 'firebase/firestore';
@@ -36,7 +36,13 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogClose,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Learning = {
   id: string;
@@ -128,10 +134,12 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
     if (!user) return;
     const docRef = doc(firestore, 'users', user.uid, 'learnings', logId);
     try {
-      await deleteDoc(docRef);
+      await updateDoc(docRef, {
+        newLearnings: '',
+      });
       toast({
         title: "Log Deleted",
-        description: "The selected learning log has been deleted.",
+        description: "The new learnings for this day have been deleted.",
       });
       if (selectedDate && format(selectedDate, 'yyyy-MM-dd') === logId) {
         setNewLearnings('');
@@ -243,96 +251,96 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                             </p>
                             </div>
                             <div className="flex items-center gap-2">
-                            {isFromPast ? (
                                 <Dialog open={viewingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setViewingLog(null)}>
-                                    <DialogTrigger asChild>
-                                        <Button variant="ghost" size="icon" onClick={() => handleViewClick(log)}>
-                                            <Eye className="h-4 w-4" />
-                                            <span className="sr-only">View Log</span>
-                                        </Button>
-                                    </DialogTrigger>
-                                    {viewingLog && viewingLog.id === log.id && (
-                                        <DialogContent className="sm:max-w-md">
-                                            <DialogHeader>
-                                                <DialogTitle>Learnings for {format(viewingLog.date.toDate(), 'PPP')}</DialogTitle>
-                                                <DialogDescription>
-                                                    This log is from a past date and cannot be edited.
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <div className="grid gap-4 py-4">
-                                                <div>
-                                                    <Label className="font-semibold">New Learnings:</Label>
-                                                    <p className="text-sm text-muted-foreground mt-1 p-2 border rounded-md bg-muted min-h-[100px] whitespace-pre-wrap">{viewingLog.newLearnings || 'Not specified.'}</p>
-                                                </div>
+                                    <DialogContent className="sm:max-w-md">
+                                        <DialogHeader>
+                                            <DialogTitle>Learnings for {format(viewingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
+                                            <DialogDescription>
+                                                This log is from a past date and cannot be edited.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div>
+                                                <Label className="font-semibold">New Learnings:</Label>
+                                                <p className="text-sm text-muted-foreground mt-1 p-2 border rounded-md bg-muted min-h-[100px] whitespace-pre-wrap">{viewingLog?.newLearnings || 'Not specified.'}</p>
                                             </div>
-                                            <DialogFooter>
-                                                <DialogClose asChild>
-                                                  <Button>Close</Button>
-                                                </DialogClose>
-                                            </DialogFooter>
-                                        </DialogContent>
-                                    )}
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button>Close</Button>
+                                            </DialogClose>
+                                        </DialogFooter>
+                                    </DialogContent>
                                 </Dialog>
-                            ) : (
-                                <>
-                                    <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
-                                        <DialogTrigger asChild>
-                                            <Button variant="ghost" size="icon" onClick={() => handleEditClick(log)}>
-                                                <Edit className="h-4 w-4" />
-                                                <span className="sr-only">Edit Log</span>
+                                <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
+                                    <DialogContent className="sm:max-w-md">
+                                        <DialogHeader>
+                                            <DialogTitle>Edit Learnings for {format(editingLog?.date.toDate() ?? new Date(), 'PPP')}</DialogTitle>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="edit-new-learnings">New Learnings</Label>
+                                                <Textarea
+                                                    id="edit-new-learnings"
+                                                    value={editingLog?.newLearnings}
+                                                    onChange={(e) => setEditingLog(prev => prev ? { ...prev, newLearnings: e.target.value } : null)}
+                                                    className="min-h-[100px]"
+                                                />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button variant="outline">Cancel</Button>
+                                            </DialogClose>
+                                            <Button onClick={handleUpdateLog} disabled={isSaving}>
+                                                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
                                             </Button>
-                                        </DialogTrigger>
-                                        {editingLog && editingLog.id === log.id && (
-                                            <DialogContent className="sm:max-w-md">
-                                                <DialogHeader>
-                                                    <DialogTitle>Edit Learnings for {format(editingLog.date.toDate(), 'PPP')}</DialogTitle>
-                                                </DialogHeader>
-                                                <div className="grid gap-4 py-4">
-                                                    <div className="grid gap-2">
-                                                        <Label htmlFor="edit-new-learnings">New Learnings</Label>
-                                                        <Textarea
-                                                            id="edit-new-learnings"
-                                                            value={editingLog.newLearnings}
-                                                            onChange={(e) => setEditingLog({ ...editingLog, newLearnings: e.target.value })}
-                                                            className="min-h-[100px]"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <DialogFooter>
-                                                    <DialogClose asChild>
-                                                    <Button variant="outline">Cancel</Button>
-                                                    </DialogClose>
-                                                    <Button onClick={handleUpdateLog} disabled={isSaving}>
-                                                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
-                                                    </Button>
-                                                </DialogFooter>
-                                            </DialogContent>
-                                        )}
-                                    </Dialog>
-                                    <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                        <Trash2 className="h-4 w-4" />
-                                        <span className="sr-only">Delete Log</span>
-                                    </Button>
-                                    </AlertDialogTrigger>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                                <AlertDialog>
                                     <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                        This action cannot be undone. This will permanently delete your new learnings for this day.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteLog(log.id)}>
-                                        Delete
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete your new learnings for this day.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDeleteLog(log.id)}>
+                                            Delete
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-                                </>
-                            )}
+
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                            <MoreVertical className="h-4 w-4" />
+                                            <span className="sr-only">More actions</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={() => handleViewClick(log)} onSelect={() => setViewingLog(log)}>
+                                            <Eye className="mr-2 h-4 w-4" />
+                                            View
+                                        </DropdownMenuItem>
+                                        {!isFromPast && (
+                                            <DropdownMenuItem onClick={() => handleEditClick(log)} onSelect={() => setEditingLog(log)}>
+                                                <Edit className="mr-2 h-4 w-4" />
+                                                Edit
+                                            </DropdownMenuItem>
+                                        )}
+                                         <AlertDialogTrigger asChild>
+                                            <DropdownMenuItem className="text-destructive">
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                Delete
+                                            </DropdownMenuItem>
+                                        </AlertDialogTrigger>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </div>
                         </div>
                     );
@@ -348,3 +356,4 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
 }
 
     
+
