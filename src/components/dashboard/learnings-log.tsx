@@ -1,3 +1,4 @@
+
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useState, useEffect } from 'react';
@@ -250,6 +251,7 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
             <div className="space-y-4 pr-4">
               {(allLearnings || []).length > 0 ? (
                 (allLearnings || []).map((log) => {
+                    const isFromPast = isPast(log.date.toDate()) && !isToday(log.date.toDate());
                     return (
                         <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
                             <DropdownMenu>
@@ -264,14 +266,18 @@ export function LearningsLog({ allLearnings }: LearningsLogProps) {
                                         <Eye className="mr-2 h-4 w-4" />
                                         View
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => handleEditClick(log)}>
-                                        <Edit className="mr-2 h-4 w-4" />
-                                        Edit
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive" onClick={() => setDeletingLogId(log.id)}>
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        Delete
-                                    </DropdownMenuItem>
+                                    {!isFromPast && (
+                                      <>
+                                        <DropdownMenuItem onClick={() => handleEditClick(log)}>
+                                            <Edit className="mr-2 h-4 w-4" />
+                                            Edit
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="text-destructive" onClick={() => setDeletingLogId(log.id)}>
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Delete
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                             <div className="flex-1 min-w-0">

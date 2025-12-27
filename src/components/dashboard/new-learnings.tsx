@@ -1,3 +1,4 @@
+
 "use client";
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useState, useEffect } from 'react';
@@ -24,7 +25,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -33,9 +33,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogClose,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -251,37 +250,40 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                 (allLearnings || []).filter(l => l.newLearnings).map((log) => {
                     const isFromPast = isPast(log.date.toDate()) && !isToday(log.date.toDate());
                     return (
-                        <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
+                        <div key={log.id} className="p-3 rounded-md border bg-card flex items-center justify-between">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="mr-2 shrink-0">
+                                        <MoreVertical className="h-4 w-4" />
+                                        <span className="sr-only">More actions</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start">
+                                    <DropdownMenuItem onClick={() => handleViewClick(log)}>
+                                        <Eye className="mr-2 h-4 w-4" />
+                                        View
+                                    </DropdownMenuItem>
+                                    {!isFromPast && (
+                                    <>
+                                        <DropdownMenuItem onClick={() => handleEditClick(log)}>
+                                            <Edit className="mr-2 h-4 w-4" />
+                                            Edit
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(log.id)}>
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Delete
+                                        </DropdownMenuItem>
+                                    </>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
                             <div className="min-w-0 flex-1">
                                 <p className="font-semibold">{format(log.date.toDate(), 'PPP')}</p>
                                 <p className="text-sm text-muted-foreground truncate mt-1">
                                     {log.newLearnings || 'No new learnings logged.'}
                                 </p>
                             </div>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="shrink-0 ml-2">
-                                        <MoreVertical className="h-4 w-4" />
-                                        <span className="sr-only">More actions</span>
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => handleViewClick(log)}>
-                                        <Eye className="mr-2 h-4 w-4" />
-                                        View
-                                    </DropdownMenuItem>
-                                    {!isFromPast && (
-                                        <DropdownMenuItem onClick={() => handleEditClick(log)}>
-                                            <Edit className="mr-2 h-4 w-4" />
-                                            Edit
-                                        </DropdownMenuItem>
-                                    )}
-                                    <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(log.id)}>
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        Delete
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
                         </div>
                     );
                 })
