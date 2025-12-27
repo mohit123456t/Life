@@ -1,24 +1,25 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { Target, BookOpen, Lightbulb, Check } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-dvh bg-background">
       <header className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <h1 className="text-xl font-bold font-headline">Progress Tracker</h1>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" asChild className="hidden sm:inline-flex">
                 <Link href="/login">Login</Link>
             </Button>
             <Button asChild>
@@ -27,72 +28,88 @@ export default function LandingPage() {
         </div>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-background">
+        <section className="w-full py-20 md:py-32 lg:py-40 bg-background">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Track Your Progress, Achieve Your Dreams
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+              <div className="flex flex-col justify-center space-y-6">
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl xl:text-7xl/none font-headline">
+                    Achieve Your Goals, One Step at a Time
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Our tracker helps you set goals, monitor your daily progress, and receive AI-powered insights to keep you on track.
+                    The ultimate tool to set long-term goals, track your daily progress, and log your learnings to stay motivated and focused on your journey to success.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
                     <Link href="/signup">
-                      Start Tracking Now
+                      Start Your Free Trial
+                    </Link>
+                  </Button>
+                   <Button asChild size="lg" variant="outline">
+                    <Link href="/login">
+                      Login
                     </Link>
                   </Button>
                 </div>
               </div>
-              <img
-                src="https://picsum.photos/seed/1/600/400"
-                width="600"
-                height="400"
-                alt="Hero"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
-                data-ai-hint="productivity dashboard"
-              />
+              <div className="flex justify-center items-center">
+                <Image
+                  src="https://storage.googleapis.com/project-os-frontend/images/f39c274c-4735-43a1-b844-325d7b5f9226.jpeg"
+                  width="450"
+                  height="450"
+                  alt="A focused man in a suit"
+                  className="rounded-full object-cover aspect-square shadow-2xl"
+                  data-ai-hint="man portrait"
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32">
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/40">
             <div className="container px-4 md:px-6">
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <div className="space-y-2">
-                        <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Key Features</div>
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Everything You Need to Succeed</h2>
+                        <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm font-semibold border">Core Features</div>
+                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">A Powerful Toolkit for Growth</h2>
                         <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            From setting daily targets to intelligent analysis, we've got you covered.
+                            Everything you need to turn your ambitions into achievements.
                         </p>
                     </div>
                 </div>
-                <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 lg:max-w-none mt-12">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Daily Goal Setting</CardTitle>
+                <div className="mx-auto grid max-w-5xl items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 lg:max-w-none">
+                    <Card className="hover:shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                        <CardHeader className="items-center text-center">
+                            <div className="p-3 rounded-full bg-primary/10 border border-primary/20 mb-2">
+                                <Target className="h-8 w-8 text-primary"/>
+                            </div>
+                            <CardTitle>Structured Goal Setting</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid gap-2">
-                           <p>Define clear, achievable daily targets to build momentum.</p>
+                        <CardContent className="text-center">
+                           <p>Define long-term goals, break them down into milestones, and set achievable daily targets.</p>
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Progress Logging</CardTitle>
+                     <Card className="hover:shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                        <CardHeader className="items-center text-center">
+                            <div className="p-3 rounded-full bg-primary/10 border border-primary/20 mb-2">
+                                <BookOpen className="h-8 w-8 text-primary"/>
+                            </div>
+                            <CardTitle>Daily & New Learnings Log</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid gap-2">
-                           <p>Keep a log of your learnings and accomplishments.</p>
+                        <CardContent className="text-center">
+                           <p>Keep a detailed log of your daily activities, plans, and discover new insights every day.</p>
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>AI-Powered Analysis</CardTitle>
+                    <Card className="hover:shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                        <CardHeader className="items-center text-center">
+                             <div className="p-3 rounded-full bg-primary/10 border border-primary/20 mb-2">
+                                <Lightbulb className="h-8 w-8 text-primary"/>
+                            </div>
+                            <CardTitle>Powerful Note-Taking</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid gap-2">
-                           <p>Get smart feedback on your progress to stay on the right path.</p>
+                        <CardContent className="text-center">
+                           <p>Capture your thoughts, ideas, and important information with an integrated notes system.</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -106,14 +123,13 @@ export default function LandingPage() {
                 Ready to Start Your Journey?
               </h2>
               <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Sign up today and take the first step towards achieving your goals.
-                It's free to get started!
+                Join now and take the first step towards a more organized and successful you. It's free to get started!
               </p>
             </div>
             <div className="mx-auto w-full max-w-sm space-y-2">
                 <Button asChild size="lg" className="w-full">
                     <Link href="/signup">
-                        Sign Up for Free
+                        Sign Up Now, It's Free
                     </Link>
                 </Button>
             </div>
