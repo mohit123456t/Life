@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CalendarOff, CalendarIcon, Loader2, Trash2, Edit, Eye } from "lucide-react";
 import { Button } from '../ui/button';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, Timestamp, deleteDoc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc, Timestamp, deleteDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format, isToday } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -312,3 +312,5 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
     </Card>
   );
 }
+
+    
