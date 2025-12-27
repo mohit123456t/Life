@@ -111,7 +111,7 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
                         <div className="flex items-center gap-3">
                            {getStatusIndicator(target)}
                            <div>
-                              <p className={cn("font-semibold", effectiveStatus === 'done' && 'line-through')}>{target.target}</p>
+                              <p className={cn("font-semibold transition-all", effectiveStatus === 'done' && 'line-through text-muted-foreground')}>{target.target}</p>
                               <p className="text-sm text-muted-foreground">{format(target.date.toDate(), 'PPP')}</p>
                            </div>
                         </div>
@@ -141,16 +141,21 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
                 (goals || []).map(goal => (
                 <div key={goal.id} className="flex items-center justify-between p-3 rounded-md border">
                     <div>
-                        <p className="font-semibold">{goal.title}</p>
+                        <p className={cn("font-semibold transition-colors", goal.status === 'achieved' && 'text-green-500')}>{goal.title}</p>
                         <p className="text-sm text-muted-foreground">{goal.description}</p>
                     </div>
                      <Select value={goal.status} onValueChange={(value: Goal['status']) => handleGoalStatusChange(goal.id, value)}>
-                        <SelectTrigger className={cn("w-[160px]", goal.status === 'achieved' ? 'text-green-500' : 'text-muted-foreground')}>
+                        <SelectTrigger className={cn("w-[160px]", goal.status === 'achieved' ? 'text-green-500 border-green-500/50' : 'text-muted-foreground')}>
                             <SelectValue placeholder="Set status" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="in-progress">In Progress</SelectItem>
-                            <SelectItem value="achieved"><Trophy className="inline-block mr-2 h-4 w-4 text-amber-500"/>Achieved</SelectItem>
+                            <SelectItem value="achieved">
+                                <div className="flex items-center gap-2">
+                                    <Trophy className="h-4 w-4 text-amber-500"/>
+                                    <span>Achieved</span>
+                                </div>
+                            </SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -162,3 +167,4 @@ export function DoneSection({ targets, goals }: DoneSectionProps) {
     </Tabs>
   );
 }
+
