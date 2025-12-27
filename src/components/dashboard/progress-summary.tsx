@@ -16,18 +16,18 @@ type ProgressSummaryProps = {
 export function ProgressSummary({ total, completed, pending, notDone, successRate, loading }: ProgressSummaryProps) {
   if (loading) {
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             <Card><CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
             <Card><CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
             <Card><CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
-            <Card><CardHeader><Skeleton className="h-8 w-3|/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
+            <Card><CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
             <Card><CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader><CardContent><Skeleton className="h-10 w-1/2" /></CardContent></Card>
         </div>
     )
   }
     
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
       <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.1s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Targets</CardTitle>
@@ -64,7 +64,7 @@ export function ProgressSummary({ total, completed, pending, notDone, successRat
           <div className="text-2xl font-bold">{pending}</div>
         </CardContent>
       </Card>
-      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.5s" }}>
+      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1 lg:col-span-2 md:col-span-3 col-span-2" style={{ animationDelay: "0.5s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
           <TrendingUp className="h-4 w-4 text-muted-foreground" />

@@ -568,7 +568,7 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default: "h-9 text-sm",
         sm: "h-8 text-xs",
-        lg: "h-12 text-sm",
+        lg: "h-10 text-sm",
       },
     },
     defaultVariants: {

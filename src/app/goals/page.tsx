@@ -121,7 +121,7 @@ export default function GoalsPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Goals</h1>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4">
             <Goals />
         </main>
       </SidebarInset>

@@ -161,7 +161,7 @@ export default function DailyTargetPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Daily Target</h1>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4">
             <DailyTarget 
               allTargets={allTargets as Target[]}
               goals={goals as GoalType[]}

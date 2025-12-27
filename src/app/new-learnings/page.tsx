@@ -140,7 +140,7 @@ export default function NewLearningsPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">New Learnings</h1>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4">
             <NewLearnings 
               allLearnings={allLearnings as Learning[]}
             />

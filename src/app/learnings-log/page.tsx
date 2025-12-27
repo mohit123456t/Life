@@ -139,7 +139,7 @@ export default function LearningsLogPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Learnings Log</h1>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4">
             <LearningsLog 
               allLearnings={allLearnings as Learning[]}
             />

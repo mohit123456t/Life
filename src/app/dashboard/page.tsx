@@ -221,7 +221,7 @@ export default function DashboardPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
+        <main className="flex-1 p-4 space-y-6">
           <ProgressSummary 
              total={progressData.total}
              completed={progressData.completed}
