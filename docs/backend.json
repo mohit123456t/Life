@@ -143,6 +143,32 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "leaveLog": {
+      "title": "Leave Log",
+      "description": "A log for days when a user takes a leave and cannot set a daily target.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date of the leave."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for taking the leave."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the leave was logged."
+        }
+      },
+      "required": [
+        "date",
+        "reason",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -181,6 +207,12 @@
         "$ref": "#/backend/entities/note"
       },
       "description": "Stores individual notes for each user."
+    },
+    "/users/{userId}/leaveLogs/{leaveLogId}": {
+      "schema": {
+        "$ref": "#/backend/entities/leaveLog"
+      },
+      "description": "Stores leave logs for each user."
     }
   }
 }

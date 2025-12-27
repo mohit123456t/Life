@@ -33,5 +33,10 @@ service cloud.firestore {
     match /users/{userId}/notes/{noteId} {
       allow read, write, delete: if isOwner(userId);
     }
+
+    // LEAVE LOGS
+    match /users/{userId}/leaveLogs/{leaveLogId} {
+      allow read, write, delete: if isOwner(userId);
+    }
   }
 }

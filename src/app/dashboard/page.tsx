@@ -21,6 +21,7 @@ import {
   LayoutDashboard,
   CheckCircle,
   Lightbulb,
+  CalendarOff,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -173,6 +174,14 @@ export default function DashboardPage() {
                 <Link href="/done">
                   <CheckCircle />
                   <span>Done</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/leave'}>
+                <Link href="/leave">
+                  <CalendarOff />
+                  <span>Leave</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
