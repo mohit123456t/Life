@@ -171,8 +171,8 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
         <div className="flex items-center gap-4">
           <Lightbulb className="w-8 h-8 text-primary" />
           <div>
-            <CardTitle className="font-headline">Log New Learnings</CardTitle>
-            <CardDescription>Log at least 5 new things you've learned today.</CardDescription>
+            <CardTitle className="font-headline text-lg md:text-2xl">Log New Learnings</CardTitle>
+            <CardDescription className="hidden md:block">Log at least 5 new things you've learned today.</CardDescription>
           </div>
         </div>
          <div className="w-full md:w-auto flex flex-col md:flex-row gap-2 items-start md:items-center">
@@ -252,7 +252,7 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                         </Button>
                                     </DialogTrigger>
                                     {viewingLog && viewingLog.id === log.id && (
-                                        <DialogContent>
+                                        <DialogContent className="sm:max-w-md">
                                             <DialogHeader>
                                                 <DialogTitle>Learnings for {format(viewingLog.date.toDate(), 'PPP')}</DialogTitle>
                                                 <DialogDescription>
@@ -283,7 +283,7 @@ export function NewLearnings({ allLearnings }: NewLearningsProps) {
                                             </Button>
                                         </DialogTrigger>
                                         {editingLog && editingLog.id === log.id && (
-                                            <DialogContent>
+                                            <DialogContent className="sm:max-w-md">
                                                 <DialogHeader>
                                                     <DialogTitle>Edit Learnings for {format(editingLog.date.toDate(), 'PPP')}</DialogTitle>
                                                 </DialogHeader>
