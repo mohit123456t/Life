@@ -10,7 +10,7 @@ import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, Timestamp, deleteDoc, addDoc, collection } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format, isPast, isToday } from 'date-fns';
-import { CalendarIcon, Loader2, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal, Eye } from "lucide-react";
+import { CalendarIcon, Loader2, Plus, PlusCircle, Target as TargetIcon, Pencil, Trash2, Goal, Eye } from "lucide-react";
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
@@ -164,21 +164,21 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
       <CardHeader className="flex flex-row items-center justify-between">
-        <div className="flex items-center gap-4">
-          <TargetIcon className="w-8 h-8 text-primary" />
+        <div className="flex items-center gap-2 md:gap-4">
+          <TargetIcon className="w-6 h-6 md:w-8 md:h-8 text-primary" />
           <div>
-            <CardTitle className="font-headline">Daily Targets</CardTitle>
-            <CardDescription>Manage your daily targets to stay on track.</CardDescription>
+            <CardTitle className="font-headline text-lg md:text-2xl">Daily Targets</CardTitle>
+            <CardDescription className="hidden md:block">Manage your daily targets to stay on track.</CardDescription>
           </div>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add New Target
+                <Button size="sm">
+                    <Plus className="h-4 w-4 md:mr-2" />
+                    <span className="hidden md:inline">Add New</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Add a New Daily Target</DialogTitle>
                     <DialogDescription>What's your main goal for the day?</DialogDescription>
@@ -274,7 +274,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                                   </Button>
                               </DialogTrigger>
                               {viewingTarget && viewingTarget.id === t.id && (
-                                  <DialogContent>
+                                  <DialogContent className="sm:max-w-md">
                                       <DialogHeader>
                                           <DialogTitle>Target for {format(viewingTarget.date.toDate(), 'PPP')}</DialogTitle>
                                           <DialogDescription>
@@ -311,7 +311,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                                     </Button>
                                 </DialogTrigger>
                                 {editingTarget && editingTarget.id === t.id && (
-                                <DialogContent>
+                                <DialogContent className="sm:max-w-md">
                                     <DialogHeader>
                                     <DialogTitle>Edit Target</DialogTitle>
                                     <DialogDescription>Update your target details.</DialogDescription>
