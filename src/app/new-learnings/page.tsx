@@ -32,6 +32,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
+import { BottomNav } from '@/components/dashboard/bottom-nav';
 
 export type Learning = {
   id: string;
@@ -140,11 +141,12 @@ export default function NewLearningsPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">New Learnings</h1>
         </header>
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
             <NewLearnings 
               allLearnings={allLearnings as Learning[]}
             />
         </main>
+        <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );

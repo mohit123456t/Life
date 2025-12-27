@@ -30,6 +30,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
+import { BottomNav } from '@/components/dashboard/bottom-nav';
 
 export default function NotesPage() {
   const pathname = usePathname();
@@ -121,9 +122,10 @@ export default function NotesPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Notes</h1>
         </header>
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
           <NotesSection />
         </main>
+        <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );

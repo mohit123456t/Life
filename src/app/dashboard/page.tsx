@@ -35,6 +35,7 @@ import { useMemo, useState } from 'react';
 import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BottomNav } from '@/components/dashboard/bottom-nav';
 
 
 export type Target = {
@@ -284,7 +285,7 @@ export default function DashboardPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
-        <main className="flex-1 p-4 space-y-6">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
           <ProgressSummary 
              goalsCompleted={progressData.goalsCompleted}
              goalsInProgress={progressData.goalsInProgress}
@@ -300,9 +301,8 @@ export default function DashboardPage() {
             setTimeRange={setTimeRange}
           />
         </main>
+        <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );
 }
-
-    

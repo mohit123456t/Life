@@ -32,6 +32,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp, where } from 'firebase/firestore';
+import { BottomNav } from '@/components/dashboard/bottom-nav';
 
 export type Target = {
   id: string;
@@ -161,12 +162,13 @@ export default function DailyTargetPage() {
           <SidebarTrigger/>
           <h1 className="text-lg font-semibold">Daily Target</h1>
         </header>
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
             <DailyTarget 
               allTargets={allTargets as Target[]}
               goals={goals as GoalType[]}
             />
         </main>
+        <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );
