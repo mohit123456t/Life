@@ -138,7 +138,9 @@ export default function NewLearningsPage() {
       </Sidebar>
       <SidebarInset>
         <header className="p-2 flex items-center gap-4 border-b">
-          <SidebarTrigger/>
+          <div className="md:hidden">
+            <SidebarTrigger/>
+          </div>
           <h1 className="text-lg font-semibold">New Learnings</h1>
         </header>
         <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
