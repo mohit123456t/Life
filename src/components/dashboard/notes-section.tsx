@@ -111,7 +111,7 @@ export function NotesSection() {
   return (
     <div className="space-y-6">
       <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <ClipboardList className="w-8 h-8 text-primary" />
             <div>
@@ -119,9 +119,9 @@ export function NotesSection() {
               <CardDescription>Create and manage multiple notes. Click save to store your changes.</CardDescription>
             </div>
           </div>
-          <Button onClick={handleAddNewNote}>
+          <Button onClick={handleAddNewNote} size="sm" className="w-full md:w-auto">
             <Plus className="mr-2 h-4 w-4" />
-            Add New Note
+            <span className="md:inline">Add New Note</span>
           </Button>
         </CardHeader>
       </Card>
