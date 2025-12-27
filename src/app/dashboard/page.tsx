@@ -31,9 +31,10 @@ import { UserNav } from '@/components/dashboard/user-nav';
 import { useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
-import { useMemo } from 'react';
-import { subDays, format, isPast, isToday } from 'date-fns';
+import { useMemo, useState } from 'react';
+import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 export type Target = {
@@ -70,6 +71,7 @@ export default function DashboardPage() {
   const pathname = usePathname();
   const firestore = useFirestore();
   const user = useUser();
+  const [timeRange, setTimeRange] = useState<'7d' | '1m' | '1y'>('7d');
 
   const targetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -116,23 +118,82 @@ export default function DashboardPage() {
   }, [targets]);
 
   const chartData = useMemo(() => {
-    const last7Days = Array.from({ length: 7 }, (_, i) => subDays(new Date(), i)).reverse();
-    const data = last7Days.map(date => {
-      const formattedDate = format(date, 'yyyy-MM-dd');
-      const dayTargets = (targets || []).filter(t => format(t.date.toDate(), 'yyyy-MM-dd') === formattedDate);
-      
-      const completed = dayTargets.filter(t => getTargetEffectiveStatus(t) === 'done').length;
-      
-      const notDone = dayTargets.filter(t => getTargetEffectiveStatus(t) === 'not-done').length;
+    const now = new Date();
+    let startDate: Date;
+    let dateFormat: string;
 
-      return {
-        date: format(date, 'MMM d'),
-        completed,
-        notDone,
-      };
-    });
-    return data;
-  }, [targets]);
+    switch (timeRange) {
+        case '1m':
+            startDate = subMonths(now, 1);
+            dateFormat = 'MMM d';
+            break;
+        case '1y':
+            startDate = subYears(now, 1);
+            dateFormat = 'MMM yy';
+             break;
+        case '7d':
+        default:
+            startDate = subDays(now, 6);
+            dateFormat = 'MMM d';
+            break;
+    }
+    
+    const dateInterval = eachDayOfInterval({ start: startOfDay(startDate), end: startOfDay(now) });
+
+    const dataMap = new Map<string, { date: string; completed: number; notDone: number }>();
+
+    if (timeRange === '1y') {
+        // Aggregate by month for 1 year view
+        const monthMap = new Map<string, { completed: number; notDone: number }>();
+        (targets || []).forEach(t => {
+            const targetDate = t.date.toDate();
+            if (targetDate >= startDate && targetDate <= now) {
+                const monthKey = format(targetDate, 'MMM yy');
+                if (!monthMap.has(monthKey)) {
+                    monthMap.set(monthKey, { completed: 0, notDone: 0 });
+                }
+                const effectiveStatus = getTargetEffectiveStatus(t);
+                if (effectiveStatus === 'done') {
+                    monthMap.get(monthKey)!.completed++;
+                } else if (effectiveStatus === 'not-done') {
+                    monthMap.get(monthKey)!.notDone++;
+                }
+            }
+        });
+        
+        const yearMonths = Array.from({length: 12}, (_, i) => format(subMonths(now, 11-i), 'MMM yy'));
+        return yearMonths.map(monthKey => ({
+            date: monthKey,
+            completed: monthMap.get(monthKey)?.completed || 0,
+            notDone: monthMap.get(monthKey)?.notDone || 0,
+        }));
+
+    } else {
+        // Aggregate by day for 7d and 1m view
+        dateInterval.forEach(day => {
+            const formattedDate = format(day, dateFormat);
+            dataMap.set(formattedDate, { date: formattedDate, completed: 0, notDone: 0 });
+        });
+
+        (targets || []).forEach(t => {
+            const targetDate = t.date.toDate();
+            if (targetDate >= startDate && targetDate <= now) {
+                const formattedDate = format(targetDate, dateFormat);
+                if (dataMap.has(formattedDate)) {
+                    const effectiveStatus = getTargetEffectiveStatus(t);
+                    if (effectiveStatus === 'done') {
+                        dataMap.get(formattedDate)!.completed++;
+                    } else if (effectiveStatus === 'not-done') {
+                        dataMap.get(formattedDate)!.notDone++;
+                    }
+                }
+            }
+        });
+
+        return Array.from(dataMap.values());
+    }
+
+  }, [targets, timeRange]);
   
   return (
     <SidebarProvider>
@@ -230,9 +291,16 @@ export default function DashboardPage() {
              successRate={progressData.successRate}
              loading={targetsLoading}
           />
-          <ProgressChart data={chartData} loading={targetsLoading} />
+          <ProgressChart 
+            data={chartData} 
+            loading={targetsLoading}
+            timeRange={timeRange}
+            setTimeRange={setTimeRange}
+          />
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    

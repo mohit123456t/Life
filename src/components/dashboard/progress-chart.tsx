@@ -4,13 +4,16 @@
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ProgressChartProps = {
   data: { date: string; completed: number; notDone: number; }[];
   loading: boolean;
+  timeRange: '7d' | '1m' | '1y';
+  setTimeRange: (value: '7d' | '1m' | '1y') => void;
 };
 
-export function ProgressChart({ data, loading }: ProgressChartProps) {
+export function ProgressChart({ data, loading, timeRange, setTimeRange }: ProgressChartProps) {
   if (loading) {
       return (
           <Card>
@@ -26,9 +29,18 @@ export function ProgressChart({ data, loading }: ProgressChartProps) {
   }
   return (
     <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.6s" }}>
-        <CardHeader>
-            <CardTitle>Progress Over Last 7 Days</CardTitle>
-            <CardDescription>Targets marked as 'done' vs 'not-done' each day.</CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+                <CardTitle>Progress Overview</CardTitle>
+                <CardDescription>Targets marked as 'done' vs 'not-done' over time.</CardDescription>
+            </div>
+            <Tabs value={timeRange} onValueChange={(value) => setTimeRange(value as '7d' | '1m' | '1y')} className="w-auto">
+                <TabsList>
+                    <TabsTrigger value="7d">7 Days</TabsTrigger>
+                    <TabsTrigger value="1m">1 Month</TabsTrigger>
+                    <TabsTrigger value="1y">1 Year</TabsTrigger>
+                </TabsList>
+            </Tabs>
         </CardHeader>
       <CardContent>
         <div className="h-64">
@@ -57,3 +69,5 @@ export function ProgressChart({ data, loading }: ProgressChartProps) {
     </Card>
   )
 }
+
+    
