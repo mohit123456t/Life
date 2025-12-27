@@ -53,15 +53,10 @@ export default function LandingPage() {
                   </Button>
                 </div>
               </div>
-              <div className="flex justify-center items-center">
-                <Image
-                  src="https://storage.googleapis.com/project-os-frontend/images/f39c274c-4735-43a1-b844-325d7b5f9226.jpeg"
-                  width="450"
-                  height="450"
-                  alt="A focused man in a suit"
-                  className="rounded-full object-cover aspect-square shadow-2xl"
-                  data-ai-hint="man portrait"
-                />
+              <div className="flex justify-center items-center p-8 bg-muted rounded-lg shadow-inner">
+                <div className="text-center">
+                    <h2 className="text-3xl font-bold text-primary font-headline tracking-tight">MOHIT KUMAR MEENA</h2>
+                </div>
               </div>
             </div>
           </div>
