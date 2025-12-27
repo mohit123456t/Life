@@ -14,7 +14,6 @@ import { CalendarIcon, Loader2, Plus, PlusCircle, Target as TargetIcon, Pencil, 
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
-import { Separator } from '../ui/separator';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -173,9 +172,9 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
-                <Button size="sm">
-                    <Plus className="h-4 w-4 md:mr-2" />
-                    <span className="hidden md:inline">Add New</span>
+                <Button size="sm" className="md:w-auto w-10 p-0 md:p-2 md:px-4">
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden md:inline md:ml-2">Add New</span>
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
@@ -274,7 +273,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                                   </Button>
                               </DialogTrigger>
                               {viewingTarget && viewingTarget.id === t.id && (
-                                  <DialogContent className="sm:max-w-md">
+                                  <DialogContent>
                                       <DialogHeader>
                                           <DialogTitle>Target for {format(viewingTarget.date.toDate(), 'PPP')}</DialogTitle>
                                           <DialogDescription>
