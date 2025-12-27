@@ -161,7 +161,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
   };
 
   return (
-    <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in">
+    <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in bg-card/70 backdrop-blur-sm border border-white/20">
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2 md:gap-4">
           <TargetIcon className="w-6 h-6 md:w-8 md:h-8 text-primary" />
@@ -273,7 +273,7 @@ export function DailyTarget({ allTargets, goals }: DailyTargetProps) {
                                   </Button>
                               </DialogTrigger>
                               {viewingTarget && viewingTarget.id === t.id && (
-                                  <DialogContent>
+                                  <DialogContent className="sm:max-w-md">
                                       <DialogHeader>
                                           <DialogTitle>Target for {format(viewingTarget.date.toDate(), 'PPP')}</DialogTitle>
                                           <DialogDescription>
