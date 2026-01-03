@@ -394,7 +394,9 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
                             onValueChange={(value) => setNewItemDate(value ? new Date(value) : undefined)}
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select a date" />
+                                <SelectValue>
+                                    {newItemDate ? (isToday(newItemDate) ? 'Today' : format(newItemDate, 'EEE, MMM d')) : 'Select a date'}
+                                </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
                                 {nextSevenDays.map(day => (
@@ -477,6 +479,3 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
     </Card>
   );
 }
-
-    
-    
