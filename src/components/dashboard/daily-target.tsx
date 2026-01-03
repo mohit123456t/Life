@@ -246,7 +246,7 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
                         </Button>
                     </DialogTrigger>
                     {viewingItem && viewingItem.id === item.id && (
-                        <DialogContent onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-md">
+                        <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>{type === 'target' ? 'Target' : 'Routine'} for {format(viewingItem.date.toDate(), 'PPP')}</DialogTitle>
                                 <DialogDescription>This item is from a past date and cannot be edited.</DialogDescription>
@@ -283,7 +283,7 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
                         </Button>
                     </DialogTrigger>
                     {editingItem && editingItem.id === item.id && (
-                    <DialogContent onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-md">
+                    <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Edit {editingType}</DialogTitle>
                         </DialogHeader>
@@ -375,7 +375,7 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
                     <span className="hidden md:inline md:ml-2">Add New</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent onInteractOutside={(e) => e.preventDefault()} className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Add a New Daily Item</DialogTitle>
                 </DialogHeader>
@@ -478,4 +478,5 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
   );
 }
 
+    
     
