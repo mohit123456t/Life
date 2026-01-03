@@ -7,13 +7,13 @@ import { Trophy, Rocket, Target, CheckCircle, Circle, TrendingUp, XCircle, ListC
 type ProgressSummaryProps = {
   goalsCompleted: number;
   goalsInProgress: number;
-  todayTargetsDone: number;
-  todayTargetsPending: number;
+  todayRoutinesDone: number;
+  todayRoutinesPending: number;
   successRate: number;
   loading: boolean;
 };
 
-export function ProgressSummary({ goalsCompleted, goalsInProgress, todayTargetsDone, todayTargetsPending, successRate, loading }: ProgressSummaryProps) {
+export function ProgressSummary({ goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending, successRate, loading }: ProgressSummaryProps) {
   if (loading) {
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -47,23 +47,23 @@ export function ProgressSummary({ goalsCompleted, goalsInProgress, todayTargetsD
            <p className="text-xs text-muted-foreground">Currently active goals</p>
         </CardContent>
       </Card>
-       <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.3s" }}>
+       <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover-translate-y-1" style={{ animationDelay: "0.3s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Today's Targets Done</CardTitle>
+          <CardTitle className="text-sm font-medium">Today's Routines Done</CardTitle>
           <ListChecks className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{todayTargetsDone}</div>
+          <div className="text-2xl font-bold">{todayRoutinesDone}</div>
            <p className="text-xs text-muted-foreground">Completed today</p>
         </CardContent>
       </Card>
-      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1" style={{ animationDelay: "0.4s" }}>
+      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover-translate-y-1" style={{ animationDelay: "0.4s" }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Today's Targets Pending</CardTitle>
+          <CardTitle className="text-sm font-medium">Today's Routines Pending</CardTitle>
           <Hourglass className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{todayTargetsPending}</div>
+          <div className="text-2xl font-bold">{todayRoutinesPending}</div>
           <p className="text-xs text-muted-foreground">Remaining for today</p>
         </CardContent>
       </Card>
@@ -80,3 +80,5 @@ export function ProgressSummary({ goalsCompleted, goalsInProgress, todayTargetsD
     </div>
   );
 }
+
+    

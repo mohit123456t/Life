@@ -28,13 +28,14 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
-import { collection, query, Timestamp, where, orderBy } from 'firebase/firestore';
+import { collection, query, Timestamp, where, orderBy, limit } from 'firebase/firestore';
 import { ProgressSummary } from '@/components/dashboard/progress-summary';
 import { useEffect, useMemo, useState } from 'react';
-import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
+import { subDays, format, isPast, isToday, subMonths, subYears, eachDayOfInterval, startOfDay, endOfDay, isFuture } from 'date-fns';
 import { ProgressChart } from '@/components/dashboard/progress-chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
+import { UpcomingRoutines } from '@/components/dashboard/upcoming-routines';
 
 
 export type Target = {
@@ -52,6 +53,16 @@ export type GoalType = {
   status: 'in-progress' | 'achieved';
   createdAt: Timestamp;
 };
+
+export type Routine = {
+    id: string;
+    title: string;
+    startTime: string;
+    endTime: string;
+    date: Timestamp;
+    status: 'pending' | 'done' | 'not-done';
+};
+
 
 const getTargetEffectiveStatus = (target: Omit<Target, 'id'>): 'done' | 'not-done' | 'pending' => {
     if (target.status === 'done') {
@@ -104,25 +115,36 @@ export default function DashboardPage() {
   }, [user, firestore]);
 
   const { data: goals, loading: goalsLoading } = useCollection<Omit<GoalType, 'id'>>(goalsQuery);
+  
+  const routinesQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'routines'), orderBy('date', 'asc'));
+  }, [user, firestore]);
+
+  const { data: routines, loading: routinesLoading } = useCollection<Omit<Routine, 'id'>>(routinesQuery);
+  
+  const upcomingRoutines = useMemo(() => {
+    if (!routines) return [];
+    return routines.filter(r => isToday(r.date.toDate()) || isFuture(r.date.toDate())).slice(0, 3);
+  }, [routines]);
 
 
   const progressData = useMemo(() => {
-    if (!targets || !goals) return { 
+    if (!targets || !goals || !routines) return { 
         goalsCompleted: 0, 
         goalsInProgress: 0,
-        todayTargetsDone: 0,
-        todayTargetsPending: 0,
+        todayRoutinesDone: 0,
+        todayRoutinesPending: 0,
         successRate: 0 
     };
 
     const goalsCompleted = (goals || []).filter(g => g.status === 'achieved').length;
     const goalsInProgress = (goals || []).filter(g => g.status === 'in-progress').length;
 
-    const today = new Date();
-    const todaysTargets = (targets || []).filter(t => isToday(t.date.toDate()));
+    const todaysRoutines = (routines || []).filter(t => isToday(t.date.toDate()));
 
-    const todayTargetsDone = todaysTargets.filter(t => t.status === 'done').length;
-    const todayTargetsPending = todaysTargets.filter(t => t.status === 'pending').length;
+    const todayRoutinesDone = todaysRoutines.filter(t => t.status === 'done').length;
+    const todayRoutinesPending = todaysRoutines.filter(t => t.status === 'pending').length;
 
     const pastTargets = (targets || []).filter(t => isPast(t.date.toDate()));
     const completedPast = pastTargets.filter(t => getTargetEffectiveStatus(t) === 'done').length;
@@ -131,8 +153,8 @@ export default function DashboardPage() {
     const relevantTargets = completedPast + notDonePast;
     const successRate = relevantTargets > 0 ? Math.round((completedPast / relevantTargets) * 100) : 0;
     
-    return { goalsCompleted, goalsInProgress, todayTargetsDone, todayTargetsPending, successRate };
-  }, [targets, goals]);
+    return { goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending, successRate };
+  }, [targets, goals, routines]);
 
   const chartData = useMemo(() => {
     const now = new Date();
@@ -293,24 +315,29 @@ export default function DashboardPage() {
           </div>
           <h1 className="text-lg font-semibold">Dashboard</h1>
         </header>
-        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0 space-y-4">
           <ProgressSummary 
              goalsCompleted={progressData.goalsCompleted}
              goalsInProgress={progressData.goalsInProgress}
-             todayTargetsDone={progressData.todayTargetsDone}
-             todayTargetsPending={progressData.todayTargetsPending}
+             todayRoutinesDone={progressData.todayRoutinesDone}
+             todayRoutinesPending={progressData.todayRoutinesPending}
              successRate={progressData.successRate}
-             loading={targetsLoading || goalsLoading}
+             loading={targetsLoading || goalsLoading || routinesLoading}
           />
-          <ProgressChart 
-            data={chartData} 
-            loading={targetsLoading}
-            timeRange={timeRange}
-            setTimeRange={setTimeRange}
-          />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <ProgressChart 
+              data={chartData} 
+              loading={targetsLoading}
+              timeRange={timeRange}
+              setTimeRange={setTimeRange}
+            />
+            <UpcomingRoutines routines={upcomingRoutines as Routine[]} loading={routinesLoading} />
+          </div>
         </main>
         <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
