@@ -114,7 +114,17 @@ export default function DashboardPage() {
   
   const upcomingRoutines = useMemo(() => {
     if (!routines) return [];
-    return routines.filter(r => isToday(r.date.toDate()) || isFuture(r.date.toDate())).sort((a,b) => a.date.toMillis() - b.date.toMillis()).slice(0, 3);
+    const now = new Date();
+    return routines
+      .filter(r => {
+        const routineDate = r.date.toDate();
+        const endTimeParts = r.endTime.split(':');
+        const endDate = new Date(routineDate);
+        endDate.setHours(parseInt(endTimeParts[0]), parseInt(endTimeParts[1]), 0, 0);
+        return r.status === 'pending' && endDate >= now;
+      })
+      .sort((a,b) => a.date.toMillis() - b.date.toMillis())
+      .slice(0, 3);
   }, [routines]);
 
 
@@ -130,9 +140,8 @@ export default function DashboardPage() {
     const goalsInProgress = (goals || []).filter(g => g.status === 'in-progress').length;
 
     const todaysRoutines = (routines || []).filter(t => isToday(t.date.toDate()));
-
     const todayRoutinesDone = todaysRoutines.filter(t => t.status === 'done').length;
-    const todayRoutinesPending = todaysRoutines.filter(t => t.status === 'pending').length;
+    const todayRoutinesPending = todaysRoutines.length - todayRoutinesDone;
     
     return { goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending };
   }, [goals, routines]);
@@ -305,13 +314,13 @@ export default function DashboardPage() {
              loading={goalsLoading || routinesLoading}
           />
           <div className="grid gap-4 lg:grid-cols-2">
-            <UpcomingRoutines routines={upcomingRoutines as Routine[]} loading={routinesLoading} />
             <ProgressChart 
               data={chartData} 
               loading={routinesLoading}
               timeRange={timeRange}
               setTimeRange={setTimeRange}
             />
+            <UpcomingRoutines routines={upcomingRoutines as Routine[]} loading={routinesLoading} />
           </div>
         </main>
         <BottomNav />
@@ -319,7 +328,5 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
-
-    
 
     
