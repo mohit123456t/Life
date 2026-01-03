@@ -305,13 +305,13 @@ export default function DashboardPage() {
              loading={goalsLoading || routinesLoading}
           />
           <div className="grid gap-4 lg:grid-cols-2">
+            <UpcomingRoutines routines={upcomingRoutines as Routine[]} loading={routinesLoading} />
             <ProgressChart 
               data={chartData} 
               loading={routinesLoading}
               timeRange={timeRange}
               setTimeRange={setTimeRange}
             />
-            <UpcomingRoutines routines={upcomingRoutines as Routine[]} loading={routinesLoading} />
           </div>
         </main>
         <BottomNav />
