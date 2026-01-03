@@ -108,33 +108,6 @@
         "status"
       ]
     },
-    "learning": {
-      "title": "Learning Log",
-      "description": "A log of learnings and activities for a specific day.",
-      "type": "object",
-      "properties": {
-        "dailyActivities": {
-          "type": "string",
-          "description": "A log of what the user did throughout the day."
-        },
-        "plannedActivities": {
-          "type": "string",
-          "description": "A log of what the user had planned to do for the day."
-        },
-        "newLearnings": {
-          "type": "string",
-          "description": "A log of at least 5 new things the user learned."
-        },
-        "date": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The date of the learning log."
-        }
-      },
-      "required": [
-        "date"
-      ]
-    },
     "note": {
       "title": "Note",
       "description": "A user-created note.",
@@ -255,12 +228,6 @@
         "$ref": "#/backend/entities/dailyTarget"
       },
       "description": "Stores daily targets for each user, linked to a goal."
-    },
-    "/users/{userId}/learnings/{learningId}": {
-      "schema": {
-        "$ref": "#/backend/entities/learning"
-      },
-      "description": "Stores daily learning logs for each user."
     },
     "/users/{userId}/notes/{noteId}": {
       "schema": {
