@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, Timestamp, deleteDoc, addDoc, collection, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format, isPast, isToday } from 'date-fns';
+import { format, isPast, isToday, addDays } from 'date-fns';
 import { CalendarIcon, Loader2, Plus, Pencil, Trash2, Goal, Eye, Repeat, Target as TargetIcon } from "lucide-react";
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
@@ -355,6 +355,8 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
         </Card>
       )
   }
+  
+  const nextSevenDays = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in bg-card/70 backdrop-blur-sm border border-white/20">
@@ -387,15 +389,21 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
                     
                     <div className="grid gap-2">
                         <Label htmlFor="date">Date</Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal",!newItemDate && "text-muted-foreground")}>
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {newItemDate ? format(newItemDate, "PPP") : <span>Pick a date</span>}
-                            </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={newItemDate} onSelect={setNewItemDate} initialFocus disabled={(date) => isPast(date) && !isToday(date)}/></PopoverContent>
-                        </Popover>
+                         <Select
+                            value={newItemDate ? newItemDate.toISOString() : ''}
+                            onValueChange={(value) => setNewItemDate(value ? new Date(value) : undefined)}
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a date" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {nextSevenDays.map(day => (
+                                    <SelectItem key={day.toISOString()} value={day.toISOString()}>
+                                        {isToday(day) ? 'Today' : format(day, 'EEE, MMM d')}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="item-text">{itemType === 'target' ? 'Target' : 'Title'}</Label>
@@ -469,3 +477,5 @@ export function DailyTarget({ allTargets, allRoutines, goals }: DailyTargetProps
     </Card>
   );
 }
+
+    
