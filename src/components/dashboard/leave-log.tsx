@@ -49,32 +49,21 @@ type LeaveLogProps = {
 };
 
 export function LeaveLog({ allLeaves }: LeaveLogProps) {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [reason, setReason] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
-  const [isClient, setIsClient] = useState(false);
   const [editingLog, setEditingLog] = useState<Leave | null>(null);
-  const [viewingLog, setViewingLog] = useState<Leave | null>(null);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
   
-  useEffect(() => {
-    if (isClient) {
-      setSelectedDate(new Date());
-    }
-  }, [isClient]);
-
+  const today = new Date();
+  
   const leaveLogForSelectedDate = React.useMemo(() => {
-      if (!selectedDate || !allLeaves) return null;
-      const dateString = format(selectedDate, 'yyyy-MM-dd');
+      if (!allLeaves) return null;
+      const dateString = format(today, 'yyyy-MM-dd');
       return allLeaves.find(log => log.id === dateString) || null;
-  }, [selectedDate, allLeaves]);
+  }, [allLeaves, today]);
 
   useEffect(() => {
     if (leaveLogForSelectedDate) {
@@ -84,25 +73,9 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
     }
   }, [leaveLogForSelectedDate]);
 
-  const handleDateSelect = (date: Date | undefined) => {
-    setSelectedDate(date);
-  };
-  
-  const handleEditClick = (log: Leave) => {
-    setEditingLog({ ...log });
-  };
-  
-  const handleViewClick = (log: Leave) => {
-    setViewingLog(log);
-  };
-
   const handleSave = async () => {
     if (!user) {
       toast({ variant: "destructive", title: "Not signed in" });
-      return;
-    }
-    if (!selectedDate) {
-      toast({ variant: "destructive", title: "No date selected" });
       return;
     }
     if (!reason.trim()) {
@@ -111,12 +84,12 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
     }
 
     setIsLoading(true);
-    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    const dateString = format(today, 'yyyy-MM-dd');
     const docRef = doc(firestore, 'users', user.uid, 'leaveLogs', dateString);
     try {
       await setDoc(docRef, { 
         reason,
-        date: Timestamp.fromDate(selectedDate),
+        date: Timestamp.fromDate(today),
         createdAt: leaveLogForSelectedDate?.createdAt || serverTimestamp(),
       }, { merge: true });
       toast({ title: "Leave log saved!" });
@@ -136,7 +109,7 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
         title: "Log Deleted",
         description: "The selected leave log has been deleted.",
       });
-      if (selectedDate && format(selectedDate, 'yyyy-MM-dd') === logId) {
+      if (format(today, 'yyyy-MM-dd') === logId) {
         setReason('');
       }
     } catch (error: any) {
@@ -176,54 +149,26 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
           <CalendarOff className="w-8 h-8 text-primary" />
           <div>
             <CardTitle className="font-headline">Leave Log</CardTitle>
-            <CardDescription>Log days you are on leave or unable to set a target.</CardDescription>
+            <CardDescription>Log days you are on leave. Today's date is pre-selected.</CardDescription>
           </div>
-        </div>
-         <div className="w-full md:w-auto flex flex-col md:flex-row gap-2 items-start md:items-center">
-            <div className="grid gap-1.5">
-                <Label htmlFor="date">Leave Date</Label>
-                <Popover>
-                    <PopoverTrigger asChild>
-                    <Button
-                        variant={"outline"}
-                        className={cn(
-                        "w-full md:w-[240px] justify-start text-left font-normal",
-                        !selectedDate && "text-muted-foreground"
-                        )}
-                    >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {isClient && selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                    </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                    <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={handleDateSelect}
-                        initialFocus
-                    />
-                    </PopoverContent>
-                </Popover>
-            </div>
         </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
            <div className="grid gap-2 animate-fade-in">
-              <Label htmlFor="leave-reason-textarea">Reason for leave</Label>
+              <Label htmlFor="leave-reason-textarea">Reason for leave on {format(today, "PPP")}</Label>
               <Textarea
                 id="leave-reason-textarea"
                 placeholder="e.g., On vacation, feeling unwell, personal commitment..."
                 className="min-h-[150px]"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                disabled={!selectedDate}
               />
             </div>
         </div>
-         <Button onClick={handleSave} disabled={isLoading || !selectedDate} className="mt-4">
+         <Button onClick={handleSave} disabled={isLoading} className="mt-4">
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save Leave Log
+          Save Leave Log for Today
         </Button>
       </CardContent>
       <Separator className="my-4" />
@@ -233,7 +178,6 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
             <div className="space-y-4 pr-4">
               {(allLeaves || []).length > 0 ? (
                 (allLeaves || []).map((log) => {
-                    const isFromPast = !isToday(log.date.toDate());
                     return (
                         <div key={log.id} className="p-3 rounded-md border bg-card flex justify-between items-center">
                             <div>
@@ -245,7 +189,7 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
                             <div className="flex items-center gap-2">
                                 <Dialog open={editingLog?.id === log.id} onOpenChange={(isOpen) => !isOpen && setEditingLog(null)}>
                                     <DialogTrigger asChild>
-                                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(log)}>
+                                        <Button variant="ghost" size="icon" onClick={() => setEditingLog(log)}>
                                             <Edit className="h-4 w-4" />
                                             <span className="sr-only">Edit Log</span>
                                         </Button>
@@ -312,5 +256,3 @@ export function LeaveLog({ allLeaves }: LeaveLogProps) {
     </Card>
   );
 }
-
-    
