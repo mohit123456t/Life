@@ -267,11 +267,11 @@ export function RoutineSection() {
                             <div className="grid gap-4 py-4">
                                 <div className="grid gap-2">
                                     <Label>Title</Label>
-                                    <Input value={editingRoutine?.title} onChange={(e) => setEditingRoutine(prev => prev ? {...prev, title: e.target.value} : null)} />
+                                    <Input value={editingRoutine?.title || ''} onChange={(e) => setEditingRoutine(prev => prev ? {...prev, title: e.target.value} : null)} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label>Time</Label>
-                                    <Input type="time" value={editingRoutine?.time} onChange={(e) => setEditingRoutine(prev => prev ? {...prev, time: e.target.value} : null)} />
+                                    <Input type="time" value={editingRoutine?.time || ''} onChange={(e) => setEditingRoutine(prev => prev ? {...prev, time: e.target.value} : null)} />
                                 </div>
                             </div>
                             <DialogFooter>
