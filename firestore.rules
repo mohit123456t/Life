@@ -43,5 +43,10 @@ service cloud.firestore {
     match /users/{userId}/leaveLogs/{leaveLogId} {
       allow read, write, delete: if isOwner(userId);
     }
+
+    // ROUTINES
+    match /users/{userId}/routines/{routineId} {
+      allow read, write, delete: if isOwner(userId);
+    }
   }
 }

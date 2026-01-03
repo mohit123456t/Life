@@ -191,6 +191,33 @@
         "reason",
         "createdAt"
       ]
+    },
+    "routine": {
+      "title": "Routine",
+      "description": "A daily routine item set by the user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the routine item (e.g., 'Wake up')."
+        },
+        "time": {
+          "type": "string",
+          "format": "time",
+          "description": "The target time for the routine."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done"],
+          "description": "The completion status of the routine for a given day."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date for which this routine status applies."
+        }
+      },
+      "required": ["title", "time", "status", "date"]
     }
   },
   "auth": {
@@ -241,6 +268,12 @@
         "$ref": "#/backend/entities/leaveLog"
       },
       "description": "Stores leave logs for each user."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": {
+        "$ref": "#/backend/entities/routine"
+      },
+      "description": "Stores daily routine items and their status for a user."
     }
   }
 }

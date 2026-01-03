@@ -13,6 +13,7 @@ import {
   BookOpen,
   Lightbulb,
   ClipboardList,
+  Repeat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -31,6 +32,7 @@ const mainNavItems = [
 ];
 
 const moreNavItems = [
+  { href: "/routine", label: "Routine", icon: Repeat },
   { href: "/done", label: "Done", icon: CheckCircle },
   { href: "/leave", label: "Leave", icon: CalendarOff },
   { href: "/learnings-log", label: "Learnings Log", icon: BookOpen },

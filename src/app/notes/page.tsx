@@ -26,6 +26,7 @@ import {
   Lightbulb,
   CalendarOff,
   Loader2,
+  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -91,6 +92,14 @@ export default function NotesPage() {
                 <Link href="/daily-target">
                   <Target />
                   <span>Daily Target</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/routine'}>
+                <Link href="/routine">
+                  <Repeat />
+                  <span>Routine</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
