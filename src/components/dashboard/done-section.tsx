@@ -7,19 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFirestore, useUser } from '@/firebase';
 import { doc, updateDoc, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format, isPast, isToday, parse } from 'date-fns';
+import { format, isPast, isToday } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from '@/lib/utils';
 import { CheckCircle2, XCircle, Circle, Trophy, ListChecks, Repeat } from 'lucide-react';
 import { Checkbox } from '../ui/checkbox';
-
-export type Target = {
-  id: string;
-  target: string;
-  date: Timestamp;
-  goalId: string;
-  status: 'pending' | 'done' | 'not-done';
-};
 
 export type Goal = {
   id: string;
@@ -40,26 +32,14 @@ export type Routine = {
 
 
 type DoneSectionProps = {
-  targets: Target[] | null;
   goals: Goal[] | null;
   routines: Routine[] | null;
 };
 
-export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
+export function DoneSection({ goals, routines }: DoneSectionProps) {
   const firestore = useFirestore();
   const user = useUser();
   const { toast } = useToast();
-
-  const handleTargetStatusChange = async (targetId: string, isDone: boolean) => {
-    if (!user) return;
-    const docRef = doc(firestore, 'users', user.uid, 'dailyTargets', targetId);
-    try {
-      await updateDoc(docRef, { status: isDone ? 'done' : 'pending' });
-      toast({ title: `Target marked as ${isDone ? 'done' : 'pending'}!` });
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Error updating status", description: error.message });
-    }
-  };
 
   const handleRoutineStatusChange = async (routineId: string, isDone: boolean) => {
     if (!user) return;
@@ -83,15 +63,6 @@ export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
     }
   };
 
-  const getTargetEffectiveStatus = (target: Target): 'done' | 'not-done' | 'pending' => {
-    if (target.status === 'done') {
-      return 'done';
-    }
-    if (isPast(target.date.toDate()) && !isToday(target.date.toDate()) && target.status === 'pending') {
-      return 'not-done';
-    }
-    return 'pending';
-  };
 
   const getRoutineEffectiveStatus = (routine: Routine): 'done' | 'not-done' | 'pending' => {
       if (routine.status === 'done') return 'done';
@@ -108,8 +79,8 @@ export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
       return 'pending';
   }
 
-  const getStatusIndicator = (item: Target | Routine, type: 'target' | 'routine') => {
-    const effectiveStatus = type === 'target' ? getTargetEffectiveStatus(item as Target) : getRoutineEffectiveStatus(item as Routine);
+  const getStatusIndicator = (item: Routine) => {
+    const effectiveStatus = getRoutineEffectiveStatus(item);
     switch (effectiveStatus) {
       case 'done': 
         return <CheckCircle2 className="h-5 w-5 text-green-500" />;
@@ -123,48 +94,11 @@ export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
 
 
   return (
-    <Tabs defaultValue="targets" className="w-full">
-      <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="targets"><ListChecks className="mr-2"/>Daily Targets</TabsTrigger>
+    <Tabs defaultValue="routines" className="w-full">
+      <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="routines"><Repeat className="mr-2"/>Daily Routines</TabsTrigger>
         <TabsTrigger value="goals"><Trophy className="mr-2" />Long-Term Goals</TabsTrigger>
       </TabsList>
-      <TabsContent value="targets">
-        <Card>
-          <CardHeader>
-            <CardTitle>Manage Your Daily Targets</CardTitle>
-            <CardDescription>Mark your daily targets as complete by checking the box. Past targets are locked.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {(!targets || targets.length === 0) ? (
-                <p className="text-muted-foreground text-center py-8">No daily targets found.</p>
-            ) : (
-                (targets || []).map(target => {
-                  const effectiveStatus = getTargetEffectiveStatus(target);
-                  const isFromPast = isPast(target.date.toDate()) && !isToday(target.date.toDate());
-                  
-                  return (
-                    <div key={target.id} className="flex items-center justify-between p-3 rounded-md border">
-                        <div className="flex items-center gap-3">
-                           {getStatusIndicator(target, 'target')}
-                           <div>
-                              <p className={cn("font-semibold transition-all", effectiveStatus === 'done' && 'line-through text-muted-foreground')}>{target.target}</p>
-                              <p className="text-sm text-muted-foreground">{format(target.date.toDate(), 'PPP')}</p>
-                           </div>
-                        </div>
-                        <Checkbox
-                          checked={effectiveStatus === 'done'}
-                          onCheckedChange={(checked) => handleTargetStatusChange(target.id, !!checked)}
-                          aria-label={`Mark target '${target.target}' as done`}
-                          disabled={isFromPast}
-                        />
-                    </div>
-                  );
-                })
-            )}
-          </CardContent>
-        </Card>
-      </TabsContent>
        <TabsContent value="routines">
         <Card>
           <CardHeader>
@@ -182,7 +116,7 @@ export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
                   return (
                     <div key={routine.id} className="flex items-center justify-between p-3 rounded-md border">
                         <div className="flex items-center gap-3">
-                           {getStatusIndicator(routine, 'routine')}
+                           {getStatusIndicator(routine)}
                            <div>
                               <p className={cn("font-semibold transition-all", effectiveStatus === 'done' && 'line-through text-muted-foreground')}>{routine.title}</p>
                               <p className="text-sm text-muted-foreground">{format(routine.date.toDate(), 'PPP')} ({routine.startTime} - {routine.endTime})</p>
@@ -241,3 +175,4 @@ export function DoneSection({ targets, goals, routines }: DoneSectionProps) {
   );
 }
 
+    

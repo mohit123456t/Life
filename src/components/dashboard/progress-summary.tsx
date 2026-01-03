@@ -2,18 +2,17 @@
 "use client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Trophy, Rocket, Target, CheckCircle, Circle, TrendingUp, XCircle, ListChecks, Hourglass } from "lucide-react";
+import { Trophy, Rocket, ListChecks, Hourglass } from "lucide-react";
 
 type ProgressSummaryProps = {
   goalsCompleted: number;
   goalsInProgress: number;
   todayRoutinesDone: number;
   todayRoutinesPending: number;
-  successRate: number;
   loading: boolean;
 };
 
-export function ProgressSummary({ goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending, successRate, loading }: ProgressSummaryProps) {
+export function ProgressSummary({ goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending, loading }: ProgressSummaryProps) {
   if (loading) {
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -65,16 +64,6 @@ export function ProgressSummary({ goalsCompleted, goalsInProgress, todayRoutines
         <CardContent>
           <div className="text-2xl font-bold">{todayRoutinesPending}</div>
           <p className="text-xs text-muted-foreground">Remaining for today</p>
-        </CardContent>
-      </Card>
-      <Card className="animate-fade-in transition-all duration-300 hover:shadow-lg hover:-translate-y-1 col-span-full" style={{ animationDelay: "0.5s" }}>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Overall Success Rate</CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{successRate}%</div>
-          <p className="text-xs text-muted-foreground">Based on all completed vs. not-done past targets</p>
         </CardContent>
       </Card>
     </div>

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useMemo, useEffect, useState } from 'react';
-import { DailyTarget } from '@/components/dashboard/daily-target';
+import { DailyRoutines } from '@/components/dashboard/daily-routines';
 import {
   SidebarProvider,
   Sidebar,
@@ -24,6 +24,7 @@ import {
   CheckCircle,
   CalendarOff,
   Loader2,
+  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -33,13 +34,6 @@ import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp, where } from 'firebase/firestore';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
 
-export type Target = {
-  id: string;
-  target: string;
-  date: Timestamp;
-  goalId: string;
-  status: 'pending' | 'done' | 'not-done';
-};
 
 export type Routine = {
     id: string;
@@ -77,13 +71,6 @@ export default function DailyTargetPage() {
     });
     return () => unsubscribe();
   }, [auth, router]);
-
-  const targetsQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
-  }, [user, firestore]);
-  
-  const { data: allTargets } = useCollection<Omit<Target, 'id'>>(targetsQuery);
   
   const routinesQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -141,8 +128,8 @@ export default function DailyTargetPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
-                  <Target />
-                  <span>Daily Items</span>
+                  <Repeat />
+                  <span>Daily Routines</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -182,11 +169,10 @@ export default function DailyTargetPage() {
           <div className="hidden md:block">
             <SidebarTrigger/>
           </div>
-          <h1 className="text-lg font-semibold">Daily Items</h1>
+          <h1 className="text-lg font-semibold">Daily Routines</h1>
         </header>
         <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
-            <DailyTarget 
-              allTargets={allTargets as Target[]}
+            <DailyRoutines 
               allRoutines={allRoutines as Routine[]}
               goals={goals as GoalType[]}
             />
@@ -196,3 +182,5 @@ export default function DailyTargetPage() {
     </SidebarProvider>
   );
 }
+
+    

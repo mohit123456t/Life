@@ -77,37 +77,6 @@
       },
       "required": ["title", "status", "createdAt"]
     },
-    "dailyTarget": {
-      "title": "Daily Target",
-      "description": "A daily target set by the user, linked to a goal.",
-      "type": "object",
-      "properties": {
-        "target": {
-          "type": "string",
-          "description": "The content of the daily target."
-        },
-        "date": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The date for which the target is set."
-        },
-        "goalId": {
-          "type": "string",
-          "description": "The ID of the goal this target is associated with."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["pending", "done", "not-done"],
-          "description": "The completion status of the daily target."
-        }
-      },
-      "required": [
-        "target",
-        "date",
-        "goalId",
-        "status"
-      ]
-    },
     "note": {
       "title": "Note",
       "description": "A user-created note.",
@@ -174,14 +143,19 @@
           "type": "string",
           "description": "The title of the routine item (e.g., 'Wake up')."
         },
-        "time": {
+        "startTime": {
           "type": "string",
           "format": "time",
-          "description": "The target time for the routine."
+          "description": "The target start time for the routine."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "time",
+          "description": "The target end time for the routine."
         },
         "status": {
           "type": "string",
-          "enum": ["pending", "done"],
+          "enum": ["pending", "done", "not-done"],
           "description": "The completion status of the routine for a given day."
         },
         "date": {
@@ -190,7 +164,7 @@
           "description": "The date for which this routine status applies."
         }
       },
-      "required": ["title", "time", "status", "date"]
+      "required": ["title", "startTime", "endTime", "status", "date"]
     }
   },
   "auth": {
@@ -218,12 +192,6 @@
       },
       "description": "Stores milestones for a specific goal."
     },
-    "/users/{userId}/dailyTargets/{targetId}": {
-      "schema": {
-        "$ref": "#/backend/entities/dailyTarget"
-      },
-      "description": "Stores daily targets for each user, linked to a goal."
-    },
     "/users/{userId}/notes/{noteId}": {
       "schema": {
         "$ref": "#/backend/entities/note"
@@ -244,3 +212,5 @@
     }
   }
 }
+
+    

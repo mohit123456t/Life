@@ -24,16 +24,6 @@ service cloud.firestore {
         }
     }
     
-    // DAILY TARGETS
-    match /users/{userId}/dailyTargets/{targetId} {
-      allow read, write, delete: if isOwner(userId);
-    }
-    
-    // LEARNINGS
-    match /users/{userId}/learnings/{learningId} {
-      allow read, write, delete: if isOwner(userId);
-    }
-    
     // NOTES
     match /users/{userId}/notes/{noteId} {
       allow read, write, delete: if isOwner(userId);
@@ -50,3 +40,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

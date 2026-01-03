@@ -32,7 +32,7 @@ export function ProgressChart({ data, loading, timeRange, setTimeRange }: Progre
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>Progress Overview</CardTitle>
-                <CardDescription>Targets marked as 'done' vs 'not-done' over time.</CardDescription>
+                <CardDescription>Routines marked as 'done' vs 'not-done' over time.</CardDescription>
             </div>
             <Tabs value={timeRange} onValueChange={(value) => setTimeRange(value as '7d' | '1m' | '1y')} className="w-auto">
                 <TabsList>

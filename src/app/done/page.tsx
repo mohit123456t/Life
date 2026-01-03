@@ -23,6 +23,7 @@ import {
   CheckCircle,
   CalendarOff,
   Loader2,
+  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -32,14 +33,6 @@ import { DoneSection } from '@/components/dashboard/done-section';
 import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { collection, query, orderBy, Timestamp } from 'firebase/firestore';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
-
-export type Target = {
-  id: string;
-  target: string;
-  date: Timestamp;
-  goalId: string;
-  status: 'pending' | 'done' | 'not-done';
-};
 
 export type Routine = {
     id: string;
@@ -77,13 +70,6 @@ export default function DonePage() {
     });
     return () => unsubscribe();
   }, [auth, router]);
-
-  const targetsQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
-  }, [user, firestore]);
-  
-  const { data: allTargets } = useCollection<Omit<Target, 'id'>>(targetsQuery);
 
   const routinesQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -138,8 +124,8 @@ export default function DonePage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
-                  <Target />
-                  <span>Daily Items</span>
+                  <Repeat />
+                  <span>Daily Routines</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -182,10 +168,12 @@ export default function DonePage() {
           <h1 className="text-lg font-semibold">Done</h1>
         </header>
         <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
-           <DoneSection targets={allTargets as Target[]} routines={allRoutines as Routine[]} goals={goals as Goal[]} />
+           <DoneSection routines={allRoutines as Routine[]} goals={goals as Goal[]} />
         </main>
         <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    

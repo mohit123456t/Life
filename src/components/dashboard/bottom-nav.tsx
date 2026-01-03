@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Goal,
-  Target,
   MoreHorizontal,
   CheckCircle,
   CalendarOff,
   ClipboardList,
+  Repeat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -24,7 +24,7 @@ import {
 const mainNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/goals", label: "Goals", icon: Goal },
-  { href: "/daily-target", label: "Daily Items", icon: Target },
+  { href: "/daily-target", label: "Routines", icon: Repeat },
 ];
 
 const moreNavItems = [
@@ -85,3 +85,5 @@ export function BottomNav() {
     </nav>
   );
 }
+
+    

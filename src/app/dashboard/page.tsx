@@ -21,6 +21,7 @@ import {
   CheckCircle,
   CalendarOff,
   Loader2,
+  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -37,14 +38,6 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
 import { UpcomingRoutines } from '@/components/dashboard/upcoming-routines';
 
-
-export type Target = {
-  id: string;
-  target: string;
-  date: Timestamp;
-  goalId: string;
-  status: 'pending' | 'done' | 'not-done';
-};
 
 export type GoalType = {
   id: string;
@@ -63,15 +56,18 @@ export type Routine = {
     status: 'pending' | 'done' | 'not-done';
 };
 
+const getRoutineEffectiveStatus = (routine: Omit<Routine, 'id'>): 'done' | 'not-done' | 'pending' => {
+    if (routine.status === 'done') {
+        return 'done';
+    }
+    
+    const now = new Date();
+    const routineDate = routine.date.toDate();
+    const endTimeParts = routine.endTime.split(':');
+    const endDate = new Date(routineDate);
+    endDate.setHours(parseInt(endTimeParts[0]), parseInt(endTimeParts[1]), 0, 0);
 
-const getTargetEffectiveStatus = (target: Omit<Target, 'id'>): 'done' | 'not-done' | 'pending' => {
-    if (target.status === 'done') {
-      return 'done';
-    }
-    if (isPast(target.date.toDate()) && !isToday(target.date.toDate()) && target.status === 'pending') {
-      return 'not-done';
-    }
-    if (target.status === 'not-done') {
+    if (now > endDate && routine.status === 'pending') {
         return 'not-done';
     }
     return 'pending';
@@ -99,13 +95,6 @@ export default function DashboardPage() {
     return () => unsubscribe();
   }, [auth, router]);
 
-  const targetsQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'dailyTargets'), orderBy('date', 'desc'));
-  }, [user, firestore]);
-
-  const { data: targets, loading: targetsLoading } = useCollection<Omit<Target, 'id'>>(targetsQuery);
-
   const goalsQuery = useMemo(() => {
     if (!user || !firestore) return null;
     return query(
@@ -118,24 +107,23 @@ export default function DashboardPage() {
   
   const routinesQuery = useMemo(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'routines'), orderBy('date', 'asc'));
+    return query(collection(firestore, 'users', user.uid, 'routines'), orderBy('date', 'desc'));
   }, [user, firestore]);
 
   const { data: routines, loading: routinesLoading } = useCollection<Omit<Routine, 'id'>>(routinesQuery);
   
   const upcomingRoutines = useMemo(() => {
     if (!routines) return [];
-    return routines.filter(r => isToday(r.date.toDate()) || isFuture(r.date.toDate())).slice(0, 3);
+    return routines.filter(r => isToday(r.date.toDate()) || isFuture(r.date.toDate())).sort((a,b) => a.date.toMillis() - b.date.toMillis()).slice(0, 3);
   }, [routines]);
 
 
   const progressData = useMemo(() => {
-    if (!targets || !goals || !routines) return { 
+    if (!goals || !routines) return { 
         goalsCompleted: 0, 
         goalsInProgress: 0,
         todayRoutinesDone: 0,
         todayRoutinesPending: 0,
-        successRate: 0 
     };
 
     const goalsCompleted = (goals || []).filter(g => g.status === 'achieved').length;
@@ -145,16 +133,9 @@ export default function DashboardPage() {
 
     const todayRoutinesDone = todaysRoutines.filter(t => t.status === 'done').length;
     const todayRoutinesPending = todaysRoutines.filter(t => t.status === 'pending').length;
-
-    const pastTargets = (targets || []).filter(t => isPast(t.date.toDate()));
-    const completedPast = pastTargets.filter(t => getTargetEffectiveStatus(t) === 'done').length;
-    const notDonePast = pastTargets.filter(t => getTargetEffectiveStatus(t) === 'not-done').length;
     
-    const relevantTargets = completedPast + notDonePast;
-    const successRate = relevantTargets > 0 ? Math.round((completedPast / relevantTargets) * 100) : 0;
-    
-    return { goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending, successRate };
-  }, [targets, goals, routines]);
+    return { goalsCompleted, goalsInProgress, todayRoutinesDone, todayRoutinesPending };
+  }, [goals, routines]);
 
   const chartData = useMemo(() => {
     const now = new Date();
@@ -184,14 +165,14 @@ export default function DashboardPage() {
     if (timeRange === '1y') {
         // Aggregate by month for 1 year view
         const monthMap = new Map<string, { completed: number; notDone: number }>();
-        (targets || []).forEach(t => {
-            const targetDate = t.date.toDate();
-            if (targetDate >= startDate && targetDate <= now) {
-                const monthKey = format(targetDate, 'MMM yy');
+        (routines || []).forEach(r => {
+            const routineDate = r.date.toDate();
+            if (routineDate >= startDate && routineDate <= now) {
+                const monthKey = format(routineDate, 'MMM yy');
                 if (!monthMap.has(monthKey)) {
                     monthMap.set(monthKey, { completed: 0, notDone: 0 });
                 }
-                const effectiveStatus = getTargetEffectiveStatus(t);
+                const effectiveStatus = getRoutineEffectiveStatus(r);
                 if (effectiveStatus === 'done') {
                     monthMap.get(monthKey)!.completed++;
                 } else if (effectiveStatus === 'not-done') {
@@ -214,12 +195,12 @@ export default function DashboardPage() {
             dataMap.set(formattedDate, { date: formattedDate, completed: 0, notDone: 0 });
         });
 
-        (targets || []).forEach(t => {
-            const targetDate = t.date.toDate();
-            if (targetDate >= startDate && targetDate <= now) {
-                const formattedDate = format(targetDate, dateFormat);
+        (routines || []).forEach(r => {
+            const routineDate = r.date.toDate();
+            if (routineDate >= startDate && routineDate <= now) {
+                const formattedDate = format(routineDate, dateFormat);
                 if (dataMap.has(formattedDate)) {
-                    const effectiveStatus = getTargetEffectiveStatus(t);
+                    const effectiveStatus = getRoutineEffectiveStatus(r);
                     if (effectiveStatus === 'done') {
                         dataMap.get(formattedDate)!.completed++;
                     } else if (effectiveStatus === 'not-done') {
@@ -232,7 +213,7 @@ export default function DashboardPage() {
         return Array.from(dataMap.values());
     }
 
-  }, [targets, timeRange]);
+  }, [routines, timeRange]);
 
   if (authLoading) {
     return (
@@ -272,8 +253,8 @@ export default function DashboardPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
-                  <Target />
-                  <span>Daily Items</span>
+                  <Repeat />
+                  <span>Daily Routines</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -321,13 +302,12 @@ export default function DashboardPage() {
              goalsInProgress={progressData.goalsInProgress}
              todayRoutinesDone={progressData.todayRoutinesDone}
              todayRoutinesPending={progressData.todayRoutinesPending}
-             successRate={progressData.successRate}
-             loading={targetsLoading || goalsLoading || routinesLoading}
+             loading={goalsLoading || routinesLoading}
           />
           <div className="grid gap-4 lg:grid-cols-2">
             <ProgressChart 
               data={chartData} 
-              loading={targetsLoading}
+              loading={routinesLoading}
               timeRange={timeRange}
               setTimeRange={setTimeRange}
             />
@@ -339,5 +319,7 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
+
+    
 
     
