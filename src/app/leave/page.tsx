@@ -24,7 +24,6 @@ import {
   CheckCircle,
   CalendarOff,
   Loader2,
-  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -105,15 +104,7 @@ export default function LeavePage() {
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
                   <Target />
-                  <span>Daily Target</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/routine'}>
-                <Link href="/routine">
-                  <Repeat />
-                  <span>Routine</span>
+                  <span>Daily Items</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

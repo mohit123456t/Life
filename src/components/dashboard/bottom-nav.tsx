@@ -11,7 +11,6 @@ import {
   CheckCircle,
   CalendarOff,
   ClipboardList,
-  Repeat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -25,11 +24,10 @@ import {
 const mainNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/goals", label: "Goals", icon: Goal },
-  { href: "/daily-target", label: "Target", icon: Target },
+  { href: "/daily-target", label: "Daily Items", icon: Target },
 ];
 
 const moreNavItems = [
-  { href: "/routine", label: "Routine", icon: Repeat },
   { href: "/done", label: "Done", icon: CheckCircle },
   { href: "/leave", label: "Leave", icon: CalendarOff },
   { href: "/notes", label: "Notes", icon: ClipboardList },

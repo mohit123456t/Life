@@ -24,7 +24,6 @@ import {
   CheckCircle,
   CalendarOff,
   Loader2,
-  Repeat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -40,6 +39,15 @@ export type Target = {
   date: Timestamp;
   goalId: string;
   status: 'pending' | 'done' | 'not-done';
+};
+
+export type Routine = {
+    id: string;
+    title: string;
+    startTime: string;
+    endTime: string;
+    date: Timestamp;
+    status: 'pending' | 'done' | 'not-done';
 };
 
 export type GoalType = {
@@ -76,6 +84,13 @@ export default function DailyTargetPage() {
   }, [user, firestore]);
   
   const { data: allTargets } = useCollection<Omit<Target, 'id'>>(targetsQuery);
+  
+  const routinesQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'routines'), orderBy('startTime', 'asc'));
+  }, [user, firestore]);
+
+  const { data: allRoutines } = useCollection<Omit<Routine, 'id'>>(routinesQuery);
 
   const goalsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -127,15 +142,7 @@ export default function DailyTargetPage() {
               <SidebarMenuButton asChild isActive={pathname === '/daily-target'}>
                 <Link href="/daily-target">
                   <Target />
-                  <span>Daily Target</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/routine'}>
-                <Link href="/routine">
-                  <Repeat />
-                  <span>Routine</span>
+                  <span>Daily Items</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -175,11 +182,12 @@ export default function DailyTargetPage() {
           <div className="hidden md:block">
             <SidebarTrigger/>
           </div>
-          <h1 className="text-lg font-semibold">Daily Target</h1>
+          <h1 className="text-lg font-semibold">Daily Items</h1>
         </header>
         <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
             <DailyTarget 
               allTargets={allTargets as Target[]}
+              allRoutines={allRoutines as Routine[]}
               goals={goals as GoalType[]}
             />
         </main>

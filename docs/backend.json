@@ -201,14 +201,19 @@
           "type": "string",
           "description": "The title of the routine item (e.g., 'Wake up')."
         },
-        "time": {
+        "startTime": {
           "type": "string",
           "format": "time",
-          "description": "The target time for the routine."
+          "description": "The target start time for the routine."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "time",
+          "description": "The target end time for the routine."
         },
         "status": {
           "type": "string",
-          "enum": ["pending", "done"],
+          "enum": ["pending", "done", "not-done"],
           "description": "The completion status of the routine for a given day."
         },
         "date": {
@@ -217,7 +222,7 @@
           "description": "The date for which this routine status applies."
         }
       },
-      "required": ["title", "time", "status", "date"]
+      "required": ["title", "startTime", "endTime", "status", "date"]
     }
   },
   "auth": {
