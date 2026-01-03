@@ -10,8 +10,6 @@ import {
   MoreHorizontal,
   CheckCircle,
   CalendarOff,
-  BookOpen,
-  Lightbulb,
   ClipboardList,
   Repeat,
 } from "lucide-react";
@@ -23,7 +21,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Button } from "../ui/button";
 
 const mainNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -35,8 +32,6 @@ const moreNavItems = [
   { href: "/routine", label: "Routine", icon: Repeat },
   { href: "/done", label: "Done", icon: CheckCircle },
   { href: "/leave", label: "Leave", icon: CalendarOff },
-  { href: "/learnings-log", label: "Learnings Log", icon: BookOpen },
-  { href: "/new-learnings", label: "New Learnings", icon: Lightbulb },
   { href: "/notes", label: "Notes", icon: ClipboardList },
 ];
 

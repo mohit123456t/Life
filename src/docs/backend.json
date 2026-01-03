@@ -1,0 +1,246 @@
+
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        }
+      },
+      "required": [
+        "uid",
+        "email"
+      ]
+    },
+    "goal": {
+      "title": "Goal",
+      "description": "A long-term goal set by the user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the goal."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the goal."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in-progress", "achieved"],
+          "description": "The current status of the goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "targetDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The target date to achieve the goal."
+        }
+      },
+      "required": ["title", "status", "createdAt", "targetDate"]
+    },
+    "milestone": {
+      "title": "Milestone",
+      "description": "A sub-task or milestone for a long-term goal.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the milestone."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "The completion status of the milestone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the milestone was created."
+        }
+      },
+      "required": ["title", "status", "createdAt"]
+    },
+    "dailyTarget": {
+      "title": "Daily Target",
+      "description": "A daily target set by the user, linked to a goal.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "The content of the daily target."
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date for which the target is set."
+        },
+        "goalId": {
+          "type": "string",
+          "description": "The ID of the goal this target is associated with."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done", "not-done"],
+          "description": "The completion status of the daily target."
+        }
+      },
+      "required": [
+        "target",
+        "date",
+        "goalId",
+        "status"
+      ]
+    },
+    "note": {
+      "title": "Note",
+      "description": "A user-created note.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the note."
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the note was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the note was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "leaveLog": {
+      "title": "Leave Log",
+      "description": "A log for days when a user takes a leave and cannot set a daily target.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date of the leave."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for taking the leave."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the leave was logged."
+        }
+      },
+      "required": [
+        "date",
+        "reason",
+        "createdAt"
+      ]
+    },
+    "routine": {
+      "title": "Routine",
+      "description": "A daily routine item set by the user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the routine item (e.g., 'Wake up')."
+        },
+        "time": {
+          "type": "string",
+          "format": "time",
+          "description": "The target time for the routine."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done"],
+          "description": "The completion status of the routine for a given day."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date for which this routine status applies."
+        }
+      },
+      "required": ["title", "time", "status", "date"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "anonymous",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/user"
+      },
+      "description": "Stores user profile information."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": {
+        "$ref": "#/backend/entities/goal"
+      },
+      "description": "Stores long-term goals for each user."
+    },
+    "/users/{userId}/goals/{goalId}/milestones/{milestoneId}": {
+      "schema": {
+        "$ref": "#/backend/entities/milestone"
+      },
+      "description": "Stores milestones for a specific goal."
+    },
+    "/users/{userId}/dailyTargets/{targetId}": {
+      "schema": {
+        "$ref": "#/backend/entities/dailyTarget"
+      },
+      "description": "Stores daily targets for each user, linked to a goal."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/backend/entities/note"
+      },
+      "description": "Stores individual notes for each user."
+    },
+    "/users/{userId}/leaveLogs/{leaveLogId}": {
+      "schema": {
+        "$ref": "#/backend/entities/leaveLog"
+      },
+      "description": "Stores leave logs for each user."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": {
+        "$ref": "#/backend/entities/routine"
+      },
+      "description": "Stores daily routine items and their status for a user."
+    }
+  }
+}

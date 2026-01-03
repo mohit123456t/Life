@@ -17,13 +17,11 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import {
-  BookOpen,
   ClipboardList,
   Target,
   LayoutDashboard,
   Goal as GoalIcon,
   CheckCircle,
-  Lightbulb,
   CalendarOff,
   Loader2,
   Repeat,
@@ -120,22 +118,6 @@ export default function GoalsPage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/learnings-log'}>
-                <Link href="/learnings-log">
-                  <BookOpen />
-                  <span>Learnings Log</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/new-learnings'}>
-                <Link href="/new-learnings">
-                  <Lightbulb />
-                  <span>New Learnings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/notes'}>
                 <Link href="/notes">
                   <ClipboardList />
@@ -165,5 +147,3 @@ export default function GoalsPage() {
     </SidebarProvider>
   );
 }
-
-    
