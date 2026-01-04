@@ -86,7 +86,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
     // --- Calculation Logic ---
     const mobileMarks = useMemo(() => {
         const hours = Number(mobileUsage);
-        if (hours === 0) return 0; // Don't award marks if input is empty
+        if (hours === 0 && mobileUsage === '') return 0;
         if (hours <= 2) return 20;
         if (hours <= 3) return 16;
         if (hours <= 4) return 12;
@@ -182,6 +182,14 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
         )
     }
 
+    const getScoreFeedback = (score: number | null) => {
+        if (score === null) return { message: '', icon: '' };
+        if (score >= 80) return { message: 'Beast day (tu serious hai)', icon: '🔥' };
+        if (score >= 60) return { message: 'Good, bas thoda push', icon: '💪' };
+        if (score >= 40) return { message: 'Improve needed', icon: '⚠' };
+        return { message: 'Reset + focus', icon: '🚨' };
+    };
+
     const renderStepContent = () => {
         switch (step) {
             case 0:
@@ -267,12 +275,16 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                     </CardContent>
                 );
             case totalSteps: // Final Score Screen
+                const feedback = getScoreFeedback(finalScore);
                 return (
                      <CardContent className="flex flex-col items-center justify-center text-center h-64">
                         <p className="text-lg text-muted-foreground">Your Total Score for Today</p>
                         <p className="text-8xl font-bold text-primary my-2">{finalScore}</p>
-                        <p className="text-muted-foreground">Keep up the great work!</p>
-                        <Button variant="link" onClick={() => setStep(0)}>Edit Answers</Button>
+                        <p className="text-lg font-semibold flex items-center gap-2">
+                            <span>{feedback.icon}</span>
+                            <span>{feedback.message}</span>
+                        </p>
+                        <Button variant="link" onClick={() => setStep(0)} className="mt-4">Edit Answers</Button>
                     </CardContent>
                 )
             default:
@@ -331,5 +343,3 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
         </Card>
     );
 }
-
-    
