@@ -30,18 +30,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserNav } from '@/components/dashboard/user-nav';
 import { useAuth, useCollection, useDoc, useFirestore, useUser } from '@/firebase';
-import { collection, query, Timestamp, where, doc, setDoc } from 'firebase/firestore';
+import { collection, query, Timestamp, where, doc, setDoc, orderBy } from 'firebase/firestore';
 import { BottomNav } from '@/components/dashboard/bottom-nav';
 import { GrowthTracker } from '@/components/dashboard/growth-tracker';
-import { format, startOfDay } from 'date-fns';
+import { format, startOfDay, subDays, eachDayOfInterval, subMonths, subYears } from 'date-fns';
+import { GrowthChart } from '@/components/dashboard/growth-chart';
+import { GrowthHistory } from '@/components/dashboard/growth-history';
 
 export type Routine = {
     id: string;
-    title: string;
-    startTime: string;
-    endTime: string;
     date: Timestamp;
     status: 'pending' | 'done' | 'not-done';
+    endTime: string;
 };
 
 export type GrowthLog = {
@@ -62,6 +62,7 @@ export default function GrowthPage() {
   const auth = useAuth();
   const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
+  const [timeRange, setTimeRange] = useState<'7d' | '1m' | '1y'>('7d');
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(user => {
@@ -100,6 +101,14 @@ export default function GrowthPage() {
 
   const { data: growthLog, loading: growthLogLoading } = useDoc<Omit<GrowthLog, 'id'>>(growthLogRef);
 
+  const allGrowthLogsQuery = useMemo(() => {
+    if(!user || !firestore) return null;
+    return query(collection(firestore, 'users', user.uid, 'growthLogs'), orderBy('date', 'desc'));
+  },[user, firestore]);
+
+  const { data: allGrowthLogs, loading: allGrowthLogsLoading } = useCollection<Omit<GrowthLog, 'id'>>(allGrowthLogsQuery);
+
+
   const handleSaveGrowthLog = async (logData: Partial<Omit<GrowthLog, 'id' | 'date'>>) => {
       if (!user || !firestore) return;
       const docRef = doc(firestore, 'users', user.uid, 'growthLogs', todayDateString);
@@ -108,6 +117,74 @@ export default function GrowthPage() {
         date: Timestamp.fromDate(today),
        }, { merge: true });
   }
+
+  const chartData = useMemo(() => {
+    const now = new Date();
+    let startDate: Date;
+    let dateFormat: string;
+
+    switch (timeRange) {
+        case '1m':
+            startDate = subMonths(now, 1);
+            dateFormat = 'MMM d';
+            break;
+        case '1y':
+            startDate = subYears(now, 1);
+            dateFormat = 'MMM yy';
+             break;
+        case '7d':
+        default:
+            startDate = subDays(now, 6);
+            dateFormat = 'MMM d';
+            break;
+    }
+    
+    const dateInterval = eachDayOfInterval({ start: startOfDay(startDate), end: startOfDay(now) });
+
+    const dataMap = new Map<string, { date: string; score: number }>();
+
+    if (timeRange === '1y') {
+        const monthMap = new Map<string, { totalScore: number, count: number }>();
+        (allGrowthLogs || []).forEach(r => {
+            const logDate = r.date.toDate();
+            if (logDate >= startDate && logDate <= now) {
+                const monthKey = format(logDate, 'MMM yy');
+                if (!monthMap.has(monthKey)) {
+                    monthMap.set(monthKey, { totalScore: 0, count: 0 });
+                }
+                const current = monthMap.get(monthKey)!;
+                current.totalScore += r.totalScore;
+                current.count++;
+            }
+        });
+        
+        const yearMonths = Array.from({length: 12}, (_, i) => format(subMonths(now, 11-i), 'MMM yy'));
+        return yearMonths.map(monthKey => {
+            const data = monthMap.get(monthKey);
+            return {
+                date: monthKey,
+                score: data ? Math.round(data.totalScore / data.count) : 0,
+            }
+        });
+
+    } else {
+        dateInterval.forEach(day => {
+            const formattedDate = format(day, dateFormat);
+            dataMap.set(formattedDate, { date: formattedDate, score: 0 });
+        });
+
+        (allGrowthLogs || []).forEach(r => {
+            const logDate = r.date.toDate();
+            if (logDate >= startDate && logDate <= now) {
+                const formattedDate = format(logDate, dateFormat);
+                if (dataMap.has(formattedDate)) {
+                    dataMap.get(formattedDate)!.score = r.totalScore;
+                }
+            }
+        });
+        return Array.from(dataMap.values());
+    }
+  }, [allGrowthLogs, timeRange]);
 
 
   if (authLoading) {
@@ -124,7 +201,7 @@ export default function GrowthPage() {
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <h1 className="text-xl font-bold font-headline">Progress Tracker</h1>
           </div>
         </SidebarHeader>
@@ -200,16 +277,30 @@ export default function GrowthPage() {
           </div>
           <h1 className="text-lg font-semibold">Growth Tracker</h1>
         </header>
-        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0">
+        <main className="flex-1 p-2 md:p-4 mb-16 md:mb-0 space-y-6">
            <GrowthTracker 
               todayRoutines={todayRoutines as Routine[]}
               growthLog={growthLog}
               onSave={handleSaveGrowthLog}
               loading={growthLogLoading}
            />
+           <div className="grid gap-6 lg:grid-cols-2">
+              <GrowthChart 
+                data={chartData}
+                loading={allGrowthLogsLoading}
+                timeRange={timeRange}
+                setTimeRange={setTimeRange}
+              />
+              <GrowthHistory 
+                logs={allGrowthLogs as GrowthLog[]}
+                loading={allGrowthLogsLoading}
+              />
+           </div>
         </main>
         <BottomNav />
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
