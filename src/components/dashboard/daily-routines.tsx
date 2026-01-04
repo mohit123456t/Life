@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useFirestore, useUser } from '@/firebase';
 import { doc, Timestamp, deleteDoc, addDoc, collection, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { format, isPast, isToday, addDays } from 'date-fns';
+import { format, isPast, isToday, addDays, startOfToday } from 'date-fns';
 import { Loader2, Plus, Pencil, Trash2, Goal, Eye, Repeat } from "lucide-react";
 import React, { useState } from 'react';
 import { ScrollArea } from '../ui/scroll-area';
@@ -170,9 +170,30 @@ export function DailyRoutines({ allRoutines, goals }: DailyRoutinesProps) {
     const goal = (goals || []).find(g => g.id === goalId);
     return goal?.title;
   };
+  
+  const isRoutineEditable = (routine: Routine) => {
+    const now = new Date();
+    const routineDate = routine.date.toDate();
+    
+    if (isPast(routineDate) && !isToday(routineDate)) {
+        return false; // Date is in the past
+    }
+
+    if (isToday(routineDate)) {
+        const endTimeParts = routine.endTime.split(':');
+        const endDate = new Date(routineDate);
+        endDate.setHours(parseInt(endTimeParts[0]), parseInt(endTimeParts[1]), 0, 0);
+        if (now > endDate) {
+            return false; // Time is in the past for today
+        }
+    }
+    
+    return true; // Future date or future time on today
+  }
+
 
   const renderItemCard = (item: Routine) => {
-      const isFromPast = isPast(item.date.toDate()) && !isToday(item.date.toDate());
+      const isEditable = isRoutineEditable(item);
       const title = item.title;
       const goalId = item.goalId;
       const goalTitle = goalId ? getGoalTitle(goalId) : null;
@@ -191,7 +212,7 @@ export function DailyRoutines({ allRoutines, goals }: DailyRoutinesProps) {
                 )}
             </div>
             <div className="flex items-center gap-2 self-end mt-2">
-            {isFromPast ? (
+            {!isEditable ? (
                 <Dialog open={viewingItem?.id === item.id} onOpenChange={(isOpen) => !isOpen && setViewingItem(null)}>
                     <DialogTrigger asChild>
                         <Button variant="ghost" size="icon" onClick={() => handleViewClick(item)}>
@@ -203,7 +224,7 @@ export function DailyRoutines({ allRoutines, goals }: DailyRoutinesProps) {
                         <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>Routine for {format(viewingItem.date.toDate(), 'PPP')}</DialogTitle>
-                                <DialogDescription>This item is from a past date and cannot be edited.</DialogDescription>
+                                <DialogDescription>This item is from a past date/time and cannot be edited.</DialogDescription>
                             </DialogHeader>
                              <div className="grid gap-4 py-4">
                                 <div>
@@ -296,6 +317,7 @@ export function DailyRoutines({ allRoutines, goals }: DailyRoutinesProps) {
   }
   
   const nextSevenDays = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
+  const nowTime = format(new Date(), 'HH:mm');
 
   return (
     <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 animate-fade-in bg-card/70 backdrop-blur-sm border border-white/20">
@@ -347,11 +369,23 @@ export function DailyRoutines({ allRoutines, goals }: DailyRoutinesProps) {
                     <div className="grid grid-cols-2 gap-4">
                          <div className="grid gap-2">
                             <Label htmlFor="routine-start-time">Start Time</Label>
-                            <Input id="routine-start-time" type="time" value={newRoutineStartTime} onChange={(e) => setNewRoutineStartTime(e.target.value)}/>
+                            <Input 
+                              id="routine-start-time" 
+                              type="time" 
+                              value={newRoutineStartTime} 
+                              onChange={(e) => setNewRoutineStartTime(e.target.value)}
+                              min={newItemDate && isToday(newItemDate) ? nowTime : undefined}
+                            />
                          </div>
                          <div className="grid gap-2">
                             <Label htmlFor="routine-end-time">End Time</Label>
-                            <Input id="routine-end-time" type="time" value={newRoutineEndTime} onChange={(e) => setNewRoutineEndTime(e.target.value)}/>
+                            <Input 
+                              id="routine-end-time" 
+                              type="time" 
+                              value={newRoutineEndTime} 
+                              onChange={(e) => setNewRoutineEndTime(e.target.value)}
+                              min={newRoutineStartTime || (newItemDate && isToday(newItemDate) ? nowTime : undefined)}
+                            />
                          </div>
                      </div>
                 </div>
