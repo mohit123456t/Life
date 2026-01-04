@@ -24,6 +24,7 @@ import {
   CalendarOff,
   Loader2,
   Repeat,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -130,6 +131,14 @@ export default function DonePage() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/growth'}>
+                <Link href="/growth">
+                  <TrendingUp />
+                  <span>Growth</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/done'}>
                 <Link href="/done">
                   <CheckCircle />
@@ -175,5 +184,3 @@ export default function DonePage() {
     </SidebarProvider>
   );
 }
-
-    

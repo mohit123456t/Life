@@ -19,12 +19,13 @@ import {
 import {
   ClipboardList,
   Target,
-  Goal,
+  Goal as GoalIcon,
   LayoutDashboard,
   CheckCircle,
   CalendarOff,
   Loader2,
   Repeat,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -80,7 +81,7 @@ export default function NotesPage() {
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/goals'}>
                 <Link href="/goals">
-                  <Goal />
+                  <GoalIcon />
                   <span>Goals</span>
                 </Link>
               </SidebarMenuButton>
@@ -90,6 +91,14 @@ export default function NotesPage() {
                 <Link href="/daily-target">
                   <Repeat />
                   <span>Daily Routines</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/growth'}>
+                <Link href="/growth">
+                  <TrendingUp />
+                  <span>Growth</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -139,5 +148,3 @@ export default function NotesPage() {
     </SidebarProvider>
   );
 }
-
-    

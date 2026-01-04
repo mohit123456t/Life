@@ -16,12 +16,13 @@ import {
 import {
   ClipboardList,
   Target,
-  Goal,
+  Goal as GoalIcon,
   LayoutDashboard,
   CheckCircle,
   CalendarOff,
   Loader2,
   Repeat,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -123,7 +124,14 @@ export default function DashboardPage() {
         endDate.setHours(parseInt(endTimeParts[0]), parseInt(endTimeParts[1]), 0, 0);
         return r.status === 'pending' && endDate >= now;
       })
-      .sort((a,b) => a.date.toMillis() - b.date.toMillis())
+      .sort((a,b) => {
+        const aDate = a.date.toDate();
+        const bDate = b.date.toDate();
+        if (aDate.getTime() !== bDate.getTime()) {
+          return aDate.getTime() - bDate.getTime();
+        }
+        return a.startTime.localeCompare(b.startTime);
+      })
       .slice(0, 3);
   }, [routines]);
 
@@ -254,7 +262,7 @@ export default function DashboardPage() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/goals'}>
                 <Link href="/goals">
-                  <Goal />
+                  <GoalIcon />
                   <span>Goals</span>
                 </Link>
               </SidebarMenuButton>
@@ -264,6 +272,14 @@ export default function DashboardPage() {
                 <Link href="/daily-target">
                   <Repeat />
                   <span>Daily Routines</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/growth'}>
+                <Link href="/growth">
+                  <TrendingUp />
+                  <span>Growth</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -328,5 +344,3 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
-
-    

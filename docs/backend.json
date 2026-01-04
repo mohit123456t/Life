@@ -77,37 +77,6 @@
       },
       "required": ["title", "status", "createdAt"]
     },
-    "dailyTarget": {
-      "title": "Daily Target",
-      "description": "A daily target set by the user, linked to a goal.",
-      "type": "object",
-      "properties": {
-        "target": {
-          "type": "string",
-          "description": "The content of the daily target."
-        },
-        "date": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The date for which the target is set."
-        },
-        "goalId": {
-          "type": "string",
-          "description": "The ID of the goal this target is associated with."
-        },
-        "status": {
-          "type": "string",
-          "enum": ["pending", "done", "not-done"],
-          "description": "The completion status of the daily target."
-        }
-      },
-      "required": [
-        "target",
-        "date",
-        "goalId",
-        "status"
-      ]
-    },
     "note": {
       "title": "Note",
       "description": "A user-created note.",
@@ -196,6 +165,42 @@
         }
       },
       "required": ["title", "startTime", "endTime", "status", "date"]
+    },
+    "growthLog": {
+      "title": "Growth Log",
+      "description": "A daily log for tracking personal growth metrics.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date of the growth log."
+        },
+        "mobileUsage": {
+          "type": "number",
+          "description": "Hours of mobile usage for the day."
+        },
+        "skillActivity": {
+          "type": "string",
+          "description": "The selected skill/study activity for the day."
+        },
+        "healthChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of completed health-related checks."
+        },
+        "newLearning": {
+          "type": "string",
+          "description": "The selected new learning activity for the day."
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "The total calculated growth score for the day."
+        }
+      },
+      "required": ["date", "totalScore"]
     }
   },
   "auth": {
@@ -223,12 +228,6 @@
       },
       "description": "Stores milestones for a specific goal."
     },
-    "/users/{userId}/dailyTargets/{targetId}": {
-      "schema": {
-        "$ref": "#/backend/entities/dailyTarget"
-      },
-      "description": "Stores daily targets for each user, linked to a goal."
-    },
     "/users/{userId}/notes/{noteId}": {
       "schema": {
         "$ref": "#/backend/entities/note"
@@ -246,6 +245,12 @@
         "$ref": "#/backend/entities/routine"
       },
       "description": "Stores daily routine items and their status for a user."
+    },
+    "/users/{userId}/growthLogs/{logId}": {
+      "schema": {
+        "$ref": "#/backend/entities/growthLog"
+      },
+      "description": "Stores daily growth tracking logs for a user."
     }
   }
 }

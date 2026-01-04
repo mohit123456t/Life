@@ -38,5 +38,10 @@ service cloud.firestore {
     match /users/{userId}/routines/{routineId} {
       allow read, write, delete: if isOwner(userId);
     }
+
+     // GROWTH LOGS
+    match /users/{userId}/growthLogs/{logId} {
+      allow read, write, delete: if isOwner(userId);
+    }
   }
 }

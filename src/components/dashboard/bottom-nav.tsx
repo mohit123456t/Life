@@ -11,6 +11,7 @@ import {
   CalendarOff,
   ClipboardList,
   Repeat,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -28,6 +29,7 @@ const mainNavItems = [
 ];
 
 const moreNavItems = [
+  { href: "/growth", label: "Growth", icon: TrendingUp },
   { href: "/done", label: "Done", icon: CheckCircle },
   { href: "/leave", label: "Leave", icon: CalendarOff },
   { href: "/notes", label: "Notes", icon: ClipboardList },
@@ -85,5 +87,3 @@ export function BottomNav() {
     </nav>
   );
 }
-
-    
