@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Mobile, Clock, BrainCircuit, HeartPulse, Sparkles, Check, Loader2 } from "lucide-react";
+import { TrendingUp, Smartphone, Clock, BrainCircuit, HeartPulse, Sparkles, Check, Loader2 } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 import { Timestamp } from 'firebase/firestore';
 
@@ -31,7 +31,7 @@ export type GrowthLog = {
 const skillOptions = [
     { id: "new_skill_practice", label: "New skill + practice", marks: 30, icon: <BrainCircuit className="h-5 w-5 text-blue-500" /> },
     { id: "practice_only", label: "Only practice", marks: 22, icon: <Clock className="h-5 w-5 text-green-500" /> },
-    { id: "video_only", label: "Only watched videos", marks: 12, icon: <Mobile className="h-5 w-5 text-yellow-500" /> },
+    { id: "video_only", label: "Only watched videos", marks: 12, icon: <Smartphone className="h-5 w-5 text-yellow-500" /> },
     { id: "little_bit", label: "A little bit", marks: 5, icon: <Sparkles className="h-5 w-5 text-orange-500" /> },
     { id: "nothing", label: "Nothing", marks: 0, icon: <span className="text-xl">❌</span> }
 ];
@@ -186,11 +186,11 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             </Card>
 
             <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']} className="w-full space-y-4">
-                <AccordionItem value="item-1" className="border-b-0">
+                <AccordionItem value="item-1" className="border-b-0 rounded-lg overflow-hidden">
                     <Card>
                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                             <div className="flex items-center gap-3">
-                                <Mobile className="h-6 w-6 text-primary"/>
+                                <Smartphone className="h-6 w-6 text-primary"/>
                                 <span>1. Mobile Usage</span>
                                 <span className="ml-auto font-bold text-primary">{mobileMarks}/20</span>
                             </div>
@@ -209,7 +209,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                     </Card>
                 </AccordionItem>
 
-                <AccordionItem value="item-2" className="border-b-0">
+                <AccordionItem value="item-2" className="border-b-0 rounded-lg overflow-hidden">
                     <Card>
                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                             <div className="flex items-center gap-3">
@@ -228,7 +228,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                     </Card>
                 </AccordionItem>
 
-                <AccordionItem value="item-3" className="border-b-0">
+                <AccordionItem value="item-3" className="border-b-0 rounded-lg overflow-hidden">
                      <Card>
                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                             <div className="flex items-center gap-3">
@@ -257,7 +257,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                     </Card>
                 </AccordionItem>
                 
-                <AccordionItem value="item-4" className="border-b-0">
+                <AccordionItem value="item-4" className="border-b-0 rounded-lg overflow-hidden">
                     <Card>
                          <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                             <div className="flex items-center gap-3">
@@ -283,7 +283,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                     </Card>
                 </AccordionItem>
                 
-                <AccordionItem value="item-5" className="border-b-0">
+                <AccordionItem value="item-5" className="border-b-0 rounded-lg overflow-hidden">
                     <Card>
                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
                             <div className="flex items-center gap-3">
@@ -324,3 +324,4 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
     );
 }
 
+    
