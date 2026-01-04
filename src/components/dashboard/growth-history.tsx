@@ -15,7 +15,7 @@ export type GrowthLog = {
 };
 
 type GrowthHistoryProps = {
-    logs: GrowthLog[];
+    logs: GrowthLog[] | null;
     loading: boolean;
 }
 
@@ -50,8 +50,8 @@ export function GrowthHistory({ logs, loading }: GrowthHistoryProps) {
             <CardContent className="space-y-3">
                 <ScrollArea className="h-56">
                     <div className="space-y-3 pr-4">
-                        {logs.length > 0 ? (
-                            logs.map(log => (
+                        {(logs || []).length > 0 ? (
+                            logs?.map(log => (
                                 <div key={log.id} className="p-3 rounded-md border bg-card/50 flex justify-between items-center">
                                     <p className="font-semibold text-sm">{format(log.date.toDate(), 'PPP')}</p>
                                     <div className="text-right">
