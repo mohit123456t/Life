@@ -3,15 +3,15 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Smartphone, Clock, BrainCircuit, HeartPulse, Sparkles, Check, Loader2 } from "lucide-react";
+import { TrendingUp, Smartphone, Clock, BrainCircuit, HeartPulse, Sparkles, Check, Loader2, ArrowLeft, ArrowRight } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 import { Timestamp } from 'firebase/firestore';
+import { Progress } from '../ui/progress';
 
 export type Routine = {
     id: string;
@@ -57,9 +57,12 @@ type GrowthTrackerProps = {
     loading: boolean;
 };
 
+const totalSteps = 5;
+
 export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: GrowthTrackerProps) {
     const { toast } = useToast();
     const [isSaving, setIsSaving] = useState(false);
+    const [step, setStep] = useState(0);
     
     // State for each section
     const [mobileUsage, setMobileUsage] = useState<number | ''>(growthLog?.mobileUsage ?? '');
@@ -67,16 +70,23 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
     const [healthChecks, setHealthChecks] = useState<string[]>(growthLog?.healthChecks ?? []);
     const [newLearning, setNewLearning] = useState<string>(growthLog?.newLearning ?? '');
 
+    const [finalScore, setFinalScore] = useState<number | null>(growthLog?.totalScore ?? null);
+
     useEffect(() => {
         setMobileUsage(growthLog?.mobileUsage ?? '');
         setSkillActivity(growthLog?.skillActivity ?? '');
         setHealthChecks(growthLog?.healthChecks ?? []);
         setNewLearning(growthLog?.newLearning ?? '');
+        setFinalScore(growthLog?.totalScore ?? null);
+        if (growthLog) {
+            setStep(totalSteps); // If log exists, show final score
+        }
     }, [growthLog]);
 
     // --- Calculation Logic ---
     const mobileMarks = useMemo(() => {
         const hours = Number(mobileUsage);
+        if (hours === 0) return 0; // Don't award marks if input is empty
         if (hours <= 2) return 20;
         if (hours <= 3) return 16;
         if (hours <= 4) return 12;
@@ -144,6 +154,8 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
                 totalScore,
             };
             await onSave(logData);
+            setFinalScore(totalScore);
+            setStep(totalSteps); // Move to the final score screen
             toast({
                 title: "Growth Log Saved!",
                 description: "Your progress for today has been saved successfully.",
@@ -159,6 +171,9 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
         }
     }
 
+    const nextStep = () => setStep(prev => Math.min(prev + 1, totalSteps));
+    const prevStep = () => setStep(prev => Math.max(prev - 1, 0));
+
     if (loading) {
         return (
             <div className="flex items-center justify-center h-96">
@@ -167,160 +182,153 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
         )
     }
 
-    return (
-        <div className="space-y-6 animate-fade-in">
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <TrendingUp className="w-8 h-8 text-primary" />
-                        <div>
-                            <CardTitle className="font-headline">Daily Growth Tracker</CardTitle>
-                            <CardDescription>Evaluate your day and track your growth score out of 100.</CardDescription>
+    const renderStepContent = () => {
+        switch (step) {
+            case 0:
+                return (
+                    <CardContent>
+                        <Label htmlFor="mobile-usage" className="text-base">👉 Aaj maine kitne ghante mobile use kiya?</Label>
+                        <Input 
+                            id="mobile-usage" 
+                            type="number" 
+                            placeholder="e.g., 2.5" 
+                            className="mt-2 text-base"
+                            value={mobileUsage}
+                            onChange={(e) => setMobileUsage(e.target.value === '' ? '' : Number(e.target.value))}
+                         />
+                    </CardContent>
+                );
+            case 1:
+                return (
+                    <CardContent>
+                        <p className='text-base'>👉 Jo routine maine set kiya tha, uska kitna % complete hua?</p>
+                        <div className="mt-2 text-center p-4 bg-muted rounded-lg">
+                            <p className="text-4xl font-bold">{routinePercent}%</p>
+                            <p className="text-sm text-muted-foreground">Routine Completed Today</p>
                         </div>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-sm text-muted-foreground">Total Score</p>
-                        <p className="text-4xl font-bold text-primary">{totalScore}/100</p>
-                    </div>
-                </CardHeader>
-            </Card>
-
-            <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']} className="w-full space-y-4">
-                <AccordionItem value="item-1" className="border-b-0 rounded-lg overflow-hidden">
-                    <Card>
-                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                <Smartphone className="h-6 w-6 text-primary"/>
-                                <span>1. Mobile Usage</span>
-                                <span className="ml-auto font-bold text-primary">{mobileMarks}/20</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0">
-                            <Label htmlFor="mobile-usage" className="text-base">Aaj maine kitne ghante mobile use kiya?</Label>
-                            <Input 
-                                id="mobile-usage" 
-                                type="number" 
-                                placeholder="e.g., 2.5" 
-                                className="mt-2 text-base"
-                                value={mobileUsage}
-                                onChange={(e) => setMobileUsage(e.target.value === '' ? '' : Number(e.target.value))}
-                             />
-                        </AccordionContent>
-                    </Card>
-                </AccordionItem>
-
-                <AccordionItem value="item-2" className="border-b-0 rounded-lg overflow-hidden">
-                    <Card>
-                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                <Clock className="h-6 w-6 text-primary"/>
-                                <span>2. Routine Follow</span>
-                                <span className="ml-auto font-bold text-primary">{routineMarks}/25</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 text-base">
-                            <p>Jo routine maine set kiya tha, uska kitna % complete hua?</p>
-                            <div className="mt-2 text-center p-4 bg-muted rounded-lg">
-                                <p className="text-4xl font-bold">{routinePercent}%</p>
-                                <p className="text-sm text-muted-foreground">Routine Completed Today</p>
-                            </div>
-                        </AccordionContent>
-                    </Card>
-                </AccordionItem>
-
-                <AccordionItem value="item-3" className="border-b-0 rounded-lg overflow-hidden">
-                     <Card>
-                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                <BrainCircuit className="h-6 w-6 text-primary"/>
-                                <span>3. Skill / Study Work</span>
-                                <span className="ml-auto font-bold text-primary">{skillMarks}/30</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0">
-                            <Label className="text-base">Aaj maine actual learning / practice ki ya nahi?</Label>
-                            <RadioGroup value={skillActivity} onValueChange={setSkillActivity} className="mt-2 space-y-2">
-                                {skillOptions.map(opt => (
-                                    <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                        <RadioGroupItem value={opt.id} id={`skill-${opt.id}`} />
-                                        <div className="flex-1 flex justify-between items-center">
-                                          <div className="flex items-center gap-2">
-                                            {opt.icon}
-                                            <span>{opt.label}</span>
-                                          </div>
-                                          <span className="font-bold">{opt.marks}</span>
-                                        </div>
-                                    </Label>
-                                ))}
-                            </RadioGroup>
-                        </AccordionContent>
-                    </Card>
-                </AccordionItem>
-                
-                <AccordionItem value="item-4" className="border-b-0 rounded-lg overflow-hidden">
-                    <Card>
-                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                <HeartPulse className="h-6 w-6 text-primary"/>
-                                <span>4. Health + Mind Control</span>
-                                <span className="ml-auto font-bold text-primary">{healthMarks}/15</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-2">
-                            {healthOptions.map(opt => (
-                                 <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                    <Checkbox 
-                                        id={`health-${opt.id}`} 
-                                        checked={healthChecks.includes(opt.id)}
-                                        onCheckedChange={(checked) => {
-                                            setHealthChecks(prev => checked ? [...prev, opt.id] : prev.filter(item => item !== opt.id))
-                                        }}
-                                    />
-                                   <span>{opt.label}</span>
+                    </CardContent>
+                );
+            case 2:
+                 return (
+                    <CardContent>
+                        <Label className="text-base">👉 Aaj maine actual learning / practice ki ya nahi?</Label>
+                        <RadioGroup value={skillActivity} onValueChange={setSkillActivity} className="mt-2 space-y-2">
+                            {skillOptions.map(opt => (
+                                <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                    <RadioGroupItem value={opt.id} id={`skill-${opt.id}`} />
+                                    <div className="flex-1 flex justify-between items-center">
+                                      <div className="flex items-center gap-2">
+                                        {opt.icon}
+                                        <span>{opt.label}</span>
+                                      </div>
+                                      <span className="font-bold">{opt.marks}</span>
+                                    </div>
                                 </Label>
                             ))}
-                        </AccordionContent>
-                    </Card>
-                </AccordionItem>
-                
-                <AccordionItem value="item-5" className="border-b-0 rounded-lg overflow-hidden">
-                    <Card>
-                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                <Sparkles className="h-6 w-6 text-primary"/>
-                                <span>5. New Learning / New Skill</span>
-                                <span className="ml-auto font-bold text-primary">{newLearningMarks}/10</span>
-                            </div>
-                        </AccordionTrigger>
-                         <AccordionContent className="p-6 pt-0">
-                            <Label className="text-base">Aaj maine kya naya seekha jo kal nahi aata tha?</Label>
-                            <RadioGroup value={newLearning} onValueChange={setNewLearning} className="mt-2 space-y-2">
-                               {newLearningOptions.map(opt => (
-                                    <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                        <RadioGroupItem value={opt.id} id={`learning-${opt.id}`} />
-                                        <div className="flex-1 flex justify-between items-center">
-                                          <div className="flex items-center gap-2">
-                                            {opt.icon}
-                                            <span>{opt.label}</span>
-                                          </div>
-                                          <span className="font-bold">{opt.marks}</span>
-                                        </div>
-                                    </Label>
-                                ))}
-                            </RadioGroup>
-                        </AccordionContent>
-                    </Card>
-                </AccordionItem>
-            </Accordion>
+                        </RadioGroup>
+                    </CardContent>
+                );
+            case 3:
+                 return (
+                    <CardContent className="space-y-2">
+                        <Label className="text-base">👉 Health + Mind Control Checks</Label>
+                        {healthOptions.map(opt => (
+                             <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                <Checkbox 
+                                    id={`health-${opt.id}`} 
+                                    checked={healthChecks.includes(opt.id)}
+                                    onCheckedChange={(checked) => {
+                                        setHealthChecks(prev => checked ? [...prev, opt.id] : prev.filter(item => item !== opt.id))
+                                    }}
+                                />
+                               <span>{opt.label}</span>
+                            </Label>
+                        ))}
+                    </CardContent>
+                );
+            case 4:
+                return (
+                    <CardContent>
+                        <Label className="text-base">👉 Aaj maine kya naya seekha jo kal nahi aata tha?</Label>
+                        <RadioGroup value={newLearning} onValueChange={setNewLearning} className="mt-2 space-y-2">
+                           {newLearningOptions.map(opt => (
+                                <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                    <RadioGroupItem value={opt.id} id={`learning-${opt.id}`} />
+                                    <div className="flex-1 flex justify-between items-center">
+                                      <div className="flex items-center gap-2">
+                                        {opt.icon}
+                                        <span>{opt.label}</span>
+                                      </div>
+                                      <span className="font-bold">{opt.marks}</span>
+                                    </div>
+                                </Label>
+                            ))}
+                        </RadioGroup>
+                    </CardContent>
+                );
+            case totalSteps: // Final Score Screen
+                return (
+                     <CardContent className="flex flex-col items-center justify-center text-center h-64">
+                        <p className="text-lg text-muted-foreground">Your Total Score for Today</p>
+                        <p className="text-8xl font-bold text-primary my-2">{finalScore}</p>
+                        <p className="text-muted-foreground">Keep up the great work!</p>
+                        <Button variant="link" onClick={() => setStep(0)}>Edit Answers</Button>
+                    </CardContent>
+                )
+            default:
+                return null;
+        }
+    }
+
+     const getStepTitle = () => {
+        switch (step) {
+            case 0: return { title: "Mobile Usage", marks: mobileMarks, total: 20, icon: <Smartphone className="h-6 w-6 text-primary"/> };
+            case 1: return { title: "Routine Follow", marks: routineMarks, total: 25, icon: <Clock className="h-6 w-6 text-primary"/> };
+            case 2: return { title: "Skill / Study Work", marks: skillMarks, total: 30, icon: <BrainCircuit className="h-6 w-6 text-primary"/> };
+            case 3: return { title: "Health + Mind Control", marks: healthMarks, total: 15, icon: <HeartPulse className="h-6 w-6 text-primary"/> };
+            case 4: return { title: "New Learning", marks: newLearningMarks, total: 10, icon: <Sparkles className="h-6 w-6 text-primary"/> };
+            default: return { title: "Today's Growth Score", marks: finalScore, total: 100, icon: <TrendingUp className="h-6 w-6 text-primary"/> };
+        }
+    }
+
+    const { title, marks, total, icon } = getStepTitle();
+
+    return (
+        <Card className="animate-fade-in w-full">
+            <CardHeader>
+                <Progress value={(step / (totalSteps-1)) * 100} className="mb-4 h-2" />
+                <div className="flex justify-between items-center">
+                    <div className='flex items-center gap-3'>
+                        {icon}
+                        <CardTitle className="font-headline">{title}</CardTitle>
+                    </div>
+                    {step < totalSteps && <span className="font-bold text-lg text-primary">{marks}/{total}</span>}
+                </div>
+            </CardHeader>
             
-             <div className="flex justify-end mt-6">
-                <Button size="lg" onClick={handleSave} disabled={isSaving}>
-                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    <Check className="mr-2 h-4 w-4"/>
-                    Save Today's Growth
-                </Button>
-            </div>
-        </div>
+            {renderStepContent()}
+
+            {step < totalSteps && (
+                <CardFooter className="flex justify-between">
+                    <Button variant="outline" onClick={prevStep} disabled={step === 0}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Previous
+                    </Button>
+                    {step < totalSteps - 1 ? (
+                        <Button onClick={nextStep}>
+                            Next
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    ) : (
+                         <Button onClick={handleSave} disabled={isSaving}>
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            <Check className="mr-2 h-4 w-4"/>
+                            Save Today's Growth
+                        </Button>
+                    )}
+                </CardFooter>
+            )}
+        </Card>
     );
 }
 
