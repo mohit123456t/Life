@@ -184,9 +184,9 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
 
     const getScoreFeedback = (score: number | null) => {
         if (score === null) return { message: '', icon: '' };
-        if (score >= 80) return { message: 'Beast day (tu serious hai)', icon: '🔥' };
-        if (score >= 60) return { message: 'Good, bas thoda push', icon: '💪' };
-        if (score >= 40) return { message: 'Improve needed', icon: '⚠' };
+        if (score >= 80) return { message: "Beast day (You're serious)", icon: '🔥' };
+        if (score >= 60) return { message: 'Good, just a little more push', icon: '💪' };
+        if (score >= 40) return { message: 'Improvement needed', icon: '⚠' };
         return { message: 'Reset + focus', icon: '🚨' };
     };
 
@@ -195,7 +195,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             case 0:
                 return (
                     <CardContent>
-                        <Label htmlFor="mobile-usage" className="text-base">👉 Aaj maine kitne ghante mobile use kiya?</Label>
+                        <Label htmlFor="mobile-usage" className="text-base">👉 How many hours did I use my mobile today?</Label>
                         <Input 
                             id="mobile-usage" 
                             type="number" 
@@ -209,7 +209,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             case 1:
                 return (
                     <CardContent>
-                        <p className='text-base'>👉 Jo routine maine set kiya tha, uska kitna % complete hua?</p>
+                        <p className='text-base'>👉 What percentage of my set routine did I complete?</p>
                         <div className="mt-2 text-center p-4 bg-muted rounded-lg">
                             <p className="text-4xl font-bold">{routinePercent}%</p>
                             <p className="text-sm text-muted-foreground">Routine Completed Today</p>
@@ -219,7 +219,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             case 2:
                  return (
                     <CardContent>
-                        <Label className="text-base">👉 Aaj maine actual learning / practice ki ya nahi?</Label>
+                        <Label className="text-base">👉 Did I do any actual learning / practice today?</Label>
                         <RadioGroup value={skillActivity} onValueChange={setSkillActivity} className="mt-2 space-y-2">
                             {skillOptions.map(opt => (
                                 <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
@@ -257,7 +257,7 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             case 4:
                 return (
                     <CardContent>
-                        <Label className="text-base">👉 Aaj maine kya naya seekha jo kal nahi aata tha?</Label>
+                        <Label className="text-base">👉 What new thing did I learn today that I didn't know yesterday?</Label>
                         <RadioGroup value={newLearning} onValueChange={setNewLearning} className="mt-2 space-y-2">
                            {newLearningOptions.map(opt => (
                                 <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
