@@ -174,5 +174,3 @@ export function DoneSection({ goals, routines }: DoneSectionProps) {
     </Tabs>
   );
 }
-
-    
