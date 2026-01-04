@@ -55,7 +55,7 @@ export function GrowthHistory({ logs, loading }: GrowthHistoryProps) {
                                 <div key={log.id} className="p-3 rounded-md border bg-card/50 flex justify-between items-center">
                                     <p className="font-semibold text-sm">{format(log.date.toDate(), 'PPP')}</p>
                                     <div className="text-right">
-                                        <p className="text-xl font-bold text-primary">{log.totalScore}<span className="text-sm font-normal text-muted-foreground">/100</span></p>
+                                        <p className="text-xl font-bold text-primary">{log.totalScore}%</p>
                                     </div>
                                 </div>
                             ))
