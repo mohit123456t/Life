@@ -186,126 +186,131 @@ export function GrowthTracker({ todayRoutines, growthLog, onSave, loading }: Gro
             </Card>
 
             <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']} className="w-full space-y-4">
-                {/* Mobile Usage */}
-                <Card as={AccordionItem} value="item-1">
-                    <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                        <div className="flex items-center gap-3">
-                            <Mobile className="h-6 w-6 text-primary"/>
-                            <span>1. Mobile Usage</span>
-                            <span className="ml-auto font-bold text-primary">{mobileMarks}/20</span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-6 pt-0">
-                        <Label htmlFor="mobile-usage" className="text-base">Aaj maine kitne ghante mobile use kiya?</Label>
-                        <Input 
-                            id="mobile-usage" 
-                            type="number" 
-                            placeholder="e.g., 2.5" 
-                            className="mt-2 text-base"
-                            value={mobileUsage}
-                            onChange={(e) => setMobileUsage(e.target.value === '' ? '' : Number(e.target.value))}
-                         />
-                    </AccordionContent>
-                </Card>
+                <AccordionItem value="item-1" className="border-b-0">
+                    <Card>
+                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <Mobile className="h-6 w-6 text-primary"/>
+                                <span>1. Mobile Usage</span>
+                                <span className="ml-auto font-bold text-primary">{mobileMarks}/20</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-6 pt-0">
+                            <Label htmlFor="mobile-usage" className="text-base">Aaj maine kitne ghante mobile use kiya?</Label>
+                            <Input 
+                                id="mobile-usage" 
+                                type="number" 
+                                placeholder="e.g., 2.5" 
+                                className="mt-2 text-base"
+                                value={mobileUsage}
+                                onChange={(e) => setMobileUsage(e.target.value === '' ? '' : Number(e.target.value))}
+                             />
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
 
-                {/* Routine Follow */}
-                <Card as={AccordionItem} value="item-2">
-                    <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                        <div className="flex items-center gap-3">
-                            <Clock className="h-6 w-6 text-primary"/>
-                            <span>2. Routine Follow</span>
-                            <span className="ml-auto font-bold text-primary">{routineMarks}/25</span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-6 pt-0 text-base">
-                        <p>Jo routine maine set kiya tha, uska kitna % complete hua?</p>
-                        <div className="mt-2 text-center p-4 bg-muted rounded-lg">
-                            <p className="text-4xl font-bold">{routinePercent}%</p>
-                            <p className="text-sm text-muted-foreground">Routine Completed Today</p>
-                        </div>
-                    </AccordionContent>
-                </Card>
+                <AccordionItem value="item-2" className="border-b-0">
+                    <Card>
+                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <Clock className="h-6 w-6 text-primary"/>
+                                <span>2. Routine Follow</span>
+                                <span className="ml-auto font-bold text-primary">{routineMarks}/25</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-6 pt-0 text-base">
+                            <p>Jo routine maine set kiya tha, uska kitna % complete hua?</p>
+                            <div className="mt-2 text-center p-4 bg-muted rounded-lg">
+                                <p className="text-4xl font-bold">{routinePercent}%</p>
+                                <p className="text-sm text-muted-foreground">Routine Completed Today</p>
+                            </div>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
 
-                {/* Skill / Study Work */}
-                <Card as={AccordionItem} value="item-3">
-                     <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                        <div className="flex items-center gap-3">
-                            <BrainCircuit className="h-6 w-6 text-primary"/>
-                            <span>3. Skill / Study Work</span>
-                            <span className="ml-auto font-bold text-primary">{skillMarks}/30</span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-6 pt-0">
-                        <Label className="text-base">Aaj maine actual learning / practice ki ya nahi?</Label>
-                        <RadioGroup value={skillActivity} onValueChange={setSkillActivity} className="mt-2 space-y-2">
-                            {skillOptions.map(opt => (
-                                <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                    <RadioGroupItem value={opt.id} id={`skill-${opt.id}`} />
-                                    <div className="flex-1 flex justify-between items-center">
-                                      <div className="flex items-center gap-2">
-                                        {opt.icon}
-                                        <span>{opt.label}</span>
-                                      </div>
-                                      <span className="font-bold">{opt.marks}</span>
-                                    </div>
-                                </Label>
-                            ))}
-                        </RadioGroup>
-                    </AccordionContent>
-                </Card>
-
-                {/* Health + Mind Control */}
-                <Card as={AccordionItem} value="item-4">
-                     <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                        <div className="flex items-center gap-3">
-                            <HeartPulse className="h-6 w-6 text-primary"/>
-                            <span>4. Health + Mind Control</span>
-                            <span className="ml-auto font-bold text-primary">{healthMarks}/15</span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="p-6 pt-0 space-y-2">
-                        {healthOptions.map(opt => (
-                             <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                <Checkbox 
-                                    id={`health-${opt.id}`} 
-                                    checked={healthChecks.includes(opt.id)}
-                                    onCheckedChange={(checked) => {
-                                        setHealthChecks(prev => checked ? [...prev, opt.id] : prev.filter(item => item !== opt.id))
-                                    }}
-                                />
-                               <span>{opt.label}</span>
-                            </Label>
-                        ))}
-                    </AccordionContent>
-                </Card>
+                <AccordionItem value="item-3" className="border-b-0">
+                     <Card>
+                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <BrainCircuit className="h-6 w-6 text-primary"/>
+                                <span>3. Skill / Study Work</span>
+                                <span className="ml-auto font-bold text-primary">{skillMarks}/30</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-6 pt-0">
+                            <Label className="text-base">Aaj maine actual learning / practice ki ya nahi?</Label>
+                            <RadioGroup value={skillActivity} onValueChange={setSkillActivity} className="mt-2 space-y-2">
+                                {skillOptions.map(opt => (
+                                    <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                        <RadioGroupItem value={opt.id} id={`skill-${opt.id}`} />
+                                        <div className="flex-1 flex justify-between items-center">
+                                          <div className="flex items-center gap-2">
+                                            {opt.icon}
+                                            <span>{opt.label}</span>
+                                          </div>
+                                          <span className="font-bold">{opt.marks}</span>
+                                        </div>
+                                    </Label>
+                                ))}
+                            </RadioGroup>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
                 
-                {/* New Learning / New Skill */}
-                <Card as={AccordionItem} value="item-5">
-                    <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
-                        <div className="flex items-center gap-3">
-                            <Sparkles className="h-6 w-6 text-primary"/>
-                            <span>5. New Learning / New Skill</span>
-                            <span className="ml-auto font-bold text-primary">{newLearningMarks}/10</span>
-                        </div>
-                    </AccordionTrigger>
-                     <AccordionContent className="p-6 pt-0">
-                        <Label className="text-base">Aaj maine kya naya seekha jo kal nahi aata tha?</Label>
-                        <RadioGroup value={newLearning} onValueChange={setNewLearning} className="mt-2 space-y-2">
-                           {newLearningOptions.map(opt => (
-                                <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
-                                    <RadioGroupItem value={opt.id} id={`learning-${opt.id}`} />
-                                    <div className="flex-1 flex justify-between items-center">
-                                      <div className="flex items-center gap-2">
-                                        {opt.icon}
-                                        <span>{opt.label}</span>
-                                      </div>
-                                      <span className="font-bold">{opt.marks}</span>
-                                    </div>
+                <AccordionItem value="item-4" className="border-b-0">
+                    <Card>
+                         <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <HeartPulse className="h-6 w-6 text-primary"/>
+                                <span>4. Health + Mind Control</span>
+                                <span className="ml-auto font-bold text-primary">{healthMarks}/15</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-6 pt-0 space-y-2">
+                            {healthOptions.map(opt => (
+                                 <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                    <Checkbox 
+                                        id={`health-${opt.id}`} 
+                                        checked={healthChecks.includes(opt.id)}
+                                        onCheckedChange={(checked) => {
+                                            setHealthChecks(prev => checked ? [...prev, opt.id] : prev.filter(item => item !== opt.id))
+                                        }}
+                                    />
+                                   <span>{opt.label}</span>
                                 </Label>
                             ))}
-                        </RadioGroup>
-                    </AccordionContent>
-                </Card>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
+                
+                <AccordionItem value="item-5" className="border-b-0">
+                    <Card>
+                        <AccordionTrigger className="p-6 text-lg font-semibold hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                <Sparkles className="h-6 w-6 text-primary"/>
+                                <span>5. New Learning / New Skill</span>
+                                <span className="ml-auto font-bold text-primary">{newLearningMarks}/10</span>
+                            </div>
+                        </AccordionTrigger>
+                         <AccordionContent className="p-6 pt-0">
+                            <Label className="text-base">Aaj maine kya naya seekha jo kal nahi aata tha?</Label>
+                            <RadioGroup value={newLearning} onValueChange={setNewLearning} className="mt-2 space-y-2">
+                               {newLearningOptions.map(opt => (
+                                    <Label key={opt.id} className="flex items-center gap-3 p-3 border rounded-md has-[:checked]:bg-accent has-[:checked]:border-primary/50 cursor-pointer">
+                                        <RadioGroupItem value={opt.id} id={`learning-${opt.id}`} />
+                                        <div className="flex-1 flex justify-between items-center">
+                                          <div className="flex items-center gap-2">
+                                            {opt.icon}
+                                            <span>{opt.label}</span>
+                                          </div>
+                                          <span className="font-bold">{opt.marks}</span>
+                                        </div>
+                                    </Label>
+                                ))}
+                            </RadioGroup>
+                        </AccordionContent>
+                    </Card>
+                </AccordionItem>
             </Accordion>
             
              <div className="flex justify-end mt-6">
